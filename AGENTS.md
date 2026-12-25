@@ -1,3 +1,5 @@
+<!-- methodology source="scristobal/north-star" reviewed="r2" name="True North" -->
+
 # Exotic types and where to find them
 
 A guide to fourteen unusual types: what each one is, code that a compiler rejects and accepts, and real projects that use it. It's published at <https://scristobal.github.io/exotic-types-and-where-to-find-them/>.
@@ -14,7 +16,17 @@ These directives take precedence over other project guidance. Keep procedures in
 
 ## Approved North Star guidelines
 
-No guidelines have been approved yet.
+1. **The types and their code are the page.** Anything else has to help explain a type. This rules out toys, stories and search.
+2. **Pictures explain themselves.** They need no interaction. This rules out animated or clickable diagrams.
+3. **Every message is real.** Examples show what a compiler actually said, and "Out in the wild" links to real code. This rules out shortened or invented errors.
+4. **Each type has its own look.** Colour and lettering are chosen by eye, not by a system. This rules out colour-coding by category.
+5. **It opens anywhere.** No build step, no server, nothing loaded from other sites. This rules out frameworks and analytics scripts.
+
+### Non-goals
+
+- Editing or compiling code on the page.
+- Explaining how the page was made.
+- Any link to language-expedition, for now.
 
 ## Development
 
