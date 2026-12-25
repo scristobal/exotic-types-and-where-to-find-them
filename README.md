@@ -33,7 +33,14 @@ nix build .#checks.x86_64-linux.linear-haskell    # one example
 `nix develop` gives you a shell with every compiler as `exotic-<name>`, which checks a file, and
 `exotic-go-<name>`, which runs it.
 
-The typefaces are open source. Their licences are in `v6/fonts/`.
+## Licence
+
+Public domain, with [CC0 1.0](LICENSE). Use it for anything, without asking. Two things in here
+are other people's work and keep their own licences:
+
+- The typefaces are under the SIL Open Font License or the Apache License 2.0. The texts are in the
+  `fonts/` folder of each version.
+- `nix/emulator/*.patch` change QEMU, so they're under the GNU General Public License, version 2.
 
 ## The earlier versions
 
