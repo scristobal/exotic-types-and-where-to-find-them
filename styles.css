@@ -218,8 +218,14 @@ mark { background: color-mix(in srgb, var(--error) 15%, transparent); border-rad
 .map td a:hover i::before { outline: 3px solid color-mix(in srgb, currentColor 35%, transparent); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var(--muted); font-size: .9375rem; }
-footer p { display: flex; gap: 24px; }
+footer { background: #ffb000; color: #14110c; font-size: .9375rem; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px .35em; padding-block: 24px; }
+footer p { display: flex; flex-wrap: wrap; align-items: center; }
+footer p + p { margin: 0; }
+footer p:first-child { display: block; text-wrap: balance; }
+footer p:last-child { margin-left: auto; }
+footer .icon { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px; }
+footer a:hover { background: rgb(20 17 12 / .12); border-radius: 6px; }
 
 /* ---------- narrower screens ---------- */
 @media (max-width: 1340px) {
