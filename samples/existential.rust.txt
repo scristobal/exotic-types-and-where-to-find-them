@@ -1,0 +1,24 @@
+lang: Rust
+tool: rustc
+file: evens.rs
+--- broken
+fn evens() -> impl Iterator<Item = u32> {
+    (0..).step_by(2)
+}
+
+pub fn main() {
+    let mut numbers = evens();
+    println!("{:?}", numbers.next());
+    numbers = «(1..).step_by(2)»; // same type underneath
+}
+--- fixed
+fn evens() -> Box<dyn Iterator<Item = u32>> {
+    Box::new((0..).step_by(2))
+}
+
+pub fn main() {
+    let mut numbers = evens();
+    println!("{:?}", numbers.next());
+    numbers = Box::new((1..).step_by(2));
+    println!("{:?}", numbers.next());
+}

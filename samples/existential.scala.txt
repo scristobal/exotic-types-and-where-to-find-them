@@ -1,0 +1,17 @@
+lang: Scala
+tool: scalac
+file: shelf.scala
+--- broken
+trait Showable:
+  type A
+  val value: A
+  def show(a: A): String
+
+def takeOut(s: Showable): Int = «s.value»
+--- fixed
+trait Showable:
+  type A
+  val value: A
+  def show(a: A): String
+
+def label(s: Showable): String = s.show(s.value)

@@ -1,0 +1,17 @@
+lang: Lean
+tool: lean
+file: Greet.lean
+--- broken
+def greet (name : String) : Except String String :=
+  .ok s!"hello, {name}"
+
+def text : String :=
+  «match greet "okapi" with
+  | .ok t => t»
+--- fixed
+def greet (name : String) : Except Empty String :=
+  .ok s!"hello, {name}"
+
+def text : String :=
+  match greet "okapi" with
+  | .ok t => t

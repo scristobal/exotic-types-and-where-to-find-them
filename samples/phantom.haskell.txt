@@ -1,0 +1,27 @@
+lang: Haskell
+tool: ghc
+file: Ids.hs
+--- broken
+module Ids where
+
+newtype Id kind = Id Int
+data User
+data Order
+
+refund :: Id User -> Id Order -> String
+refund (Id u) (Id o) = show u ++ "/" ++ show o
+
+run :: Id User -> Id Order -> String
+run user order = refund «order» user
+--- fixed
+module Ids where
+
+newtype Id kind = Id Int
+data User
+data Order
+
+refund :: Id User -> Id Order -> String
+refund (Id u) (Id o) = show u ++ "/" ++ show o
+
+run :: Id User -> Id Order -> String
+run user order = refund user order

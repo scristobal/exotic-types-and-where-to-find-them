@@ -1,0 +1,25 @@
+lang: Java
+tool: javac
+file: Keeper.java
+--- broken
+import java.io.*;
+
+class Keeper {
+  static String readTag(File f) throws IOException {
+    return new BufferedReader(new FileReader(f)).readLine();
+  }
+  static String label(File f) {
+    return «readTag(f)»;
+  }
+}
+--- fixed
+import java.io.*;
+
+class Keeper {
+  static String readTag(File f) throws IOException {
+    return new BufferedReader(new FileReader(f)).readLine();
+  }
+  static String label(File f) throws IOException {
+    return readTag(f);
+  }
+}

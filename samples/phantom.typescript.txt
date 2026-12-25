@@ -1,0 +1,17 @@
+lang: TypeScript
+tool: tsc
+file: ids.ts
+--- broken
+type Id<Kind extends string> = number & { __kind: Kind };
+
+function refund(user: Id<"user">, order: Id<"order">) {}
+
+declare const user: Id<"user">, order: Id<"order">;
+refund(«order», user);
+--- fixed
+type Id<Kind extends string> = number & { __kind: Kind };
+
+function refund(user: Id<"user">, order: Id<"order">) {}
+
+declare const user: Id<"user">, order: Id<"order">;
+refund(user, order);

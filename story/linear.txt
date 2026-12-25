@@ -1,0 +1,45 @@
+lang: Haskell
+tool: ghc
+file: Gate.hs
+--- broken
+{-# LANGUAGE LinearTypes, GADTs, DataKinds #-}
+module Gate where
+
+data State = Open | Closed
+
+data Gate (s :: State) where
+  Shut  :: Gate 'Closed
+  Ajar  :: Gate 'Open
+
+open :: Gate 'Closed %1 -> Gate 'Open
+open Shut = Ajar
+
+close :: Gate 'Open %1 -> Gate 'Closed
+close Ajar = Shut
+
+shift :: Gate 'Closed %1 -> ()
+shift gate = goHome («open gate»)
+
+goHome :: Gate 'Open -> ()
+goHome _ = ()
+--- fixed
+{-# LANGUAGE LinearTypes, GADTs, DataKinds #-}
+module Gate where
+
+data State = Open | Closed
+
+data Gate (s :: State) where
+  Shut  :: Gate 'Closed
+  Ajar  :: Gate 'Open
+
+open :: Gate 'Closed %1 -> Gate 'Open
+open Shut = Ajar
+
+close :: Gate 'Open %1 -> Gate 'Closed
+close Ajar = Shut
+
+shift :: Gate 'Closed %1 -> ()
+shift gate = goHome (close (open gate))
+
+goHome :: Gate 'Closed %1 -> ()
+goHome Shut = ()

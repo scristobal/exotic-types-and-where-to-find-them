@@ -1,0 +1,17 @@
+lang: Ada
+tool: gnat
+file: checkout.adb
+--- broken
+procedure Checkout is
+   type Percent is range 0 .. 100;
+   Off : Percent := «142»;
+begin
+   null;
+end Checkout;
+--- fixed
+procedure Checkout is
+   type Percent is range 0 .. 100;
+   Off : Percent := 42;
+begin
+   null;
+end Checkout;

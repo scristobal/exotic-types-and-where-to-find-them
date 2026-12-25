@@ -1,0 +1,24 @@
+lang: Dafny
+tool: dafny
+file: discount.dfy
+--- broken
+type Percent = n: int | 0 <= n <= 100
+
+function Discount(price: nat, off: Percent): int {
+  price - price * off / 100
+}
+
+function Checkout(price: nat, typed: int): int {
+  Discount(price, «typed»)
+}
+--- fixed
+type Percent = n: int | 0 <= n <= 100
+
+function Discount(price: nat, off: Percent): int {
+  price - price * off / 100
+}
+
+function Checkout(price: nat, typed: int): int {
+  if 0 <= typed <= 100 then Discount(price, typed)
+  else price
+}

@@ -1,0 +1,22 @@
+lang: Haskell
+tool: ghc
+file: Shelf.hs
+--- broken
+module Shelf where
+
+data Showable = forall a. Show a => MkShowable a
+
+shelf :: [Showable]
+shelf = [MkShowable 7, MkShowable "seven"]
+
+takeOut (MkShowable x) = «x»
+--- fixed
+module Shelf where
+
+data Showable = forall a. Show a => MkShowable a
+
+shelf :: [Showable]
+shelf = [MkShowable 7, MkShowable "seven"]
+
+label :: Showable -> String
+label (MkShowable x) = show x

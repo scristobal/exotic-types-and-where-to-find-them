@@ -1,0 +1,33 @@
+lang: Idris 2
+tool: idris2
+file: Expr.idr
+--- broken
+data Expr : Type -> Type where
+  Num  : Int -> Expr Int
+  Boo  : Bool -> Expr Bool
+  Add  : Expr Int -> Expr Int -> Expr Int
+  Cond : Expr Bool -> Expr a -> Expr a -> Expr a
+
+eval : Expr a -> a
+eval (Num n)      = n
+eval (Boo b)      = b
+eval (Add x y)    = eval x + eval y
+eval (Cond c t e) = if eval c then eval t else eval e
+
+total' : Expr Int
+total' = Add (Num 1) («Boo True»)
+--- fixed
+data Expr : Type -> Type where
+  Num  : Int -> Expr Int
+  Boo  : Bool -> Expr Bool
+  Add  : Expr Int -> Expr Int -> Expr Int
+  Cond : Expr Bool -> Expr a -> Expr a -> Expr a
+
+eval : Expr a -> a
+eval (Num n)      = n
+eval (Boo b)      = b
+eval (Add x y)    = eval x + eval y
+eval (Cond c t e) = if eval c then eval t else eval e
+
+total' : Expr Int
+total' = Add (Num 1) (Num 2)

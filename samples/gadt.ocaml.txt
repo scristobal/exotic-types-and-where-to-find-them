@@ -1,0 +1,31 @@
+lang: OCaml
+tool: ocaml
+file: expr.ml
+--- broken
+type _ expr =
+  | Num  : int -> int expr
+  | Bool : bool -> bool expr
+  | Add  : int expr * int expr -> int expr
+  | If   : bool expr * 'a expr * 'a expr -> 'a expr
+
+let rec eval : type a. a expr -> a = function
+  | Num n -> n
+  | Bool b -> b
+  | Add (x, y) -> eval x + eval y
+  | If (c, t, e) -> if eval c then eval t else eval e
+
+let sum = Add (Num 1, «Bool true»)
+--- fixed
+type _ expr =
+  | Num  : int -> int expr
+  | Bool : bool -> bool expr
+  | Add  : int expr * int expr -> int expr
+  | If   : bool expr * 'a expr * 'a expr -> 'a expr
+
+let rec eval : type a. a expr -> a = function
+  | Num n -> n
+  | Bool b -> b
+  | Add (x, y) -> eval x + eval y
+  | If (c, t, e) -> if eval c then eval t else eval e
+
+let sum = Add (Num 1, Num 2)

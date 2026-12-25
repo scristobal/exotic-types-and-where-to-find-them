@@ -1,0 +1,32 @@
+lang: Haskell
+tool: ghc
+file: Keeper.hs
+--- broken
+{-# LANGUAGE DataKinds, TypeOperators, FlexibleContexts #-}
+module Keeper where
+import Effectful
+import Effectful.Error.Static
+
+data NoTag = NoTag deriving Show
+
+readTag :: Error NoTag :> es => Int -> Eff es String
+readTag 0 = throwError NoTag
+readTag _ = pure "okapi"
+
+label :: Int -> String
+label n = runPureEff («readTag n»)
+--- fixed
+{-# LANGUAGE DataKinds, TypeOperators, FlexibleContexts #-}
+module Keeper where
+import Effectful
+import Effectful.Error.Static
+
+data NoTag = NoTag deriving Show
+
+readTag :: Error NoTag :> es => Int -> Eff es String
+readTag 0 = throwError NoTag
+readTag _ = pure "okapi"
+
+label :: Int -> String
+label n = either (const "unlabelled") id
+  (runPureEff (runErrorNoCallStack @NoTag (readTag n)))

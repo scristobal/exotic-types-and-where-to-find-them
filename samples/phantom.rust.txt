@@ -1,0 +1,38 @@
+lang: Rust
+tool: rustc
+file: door.rs
+--- broken
+use std::marker::PhantomData;
+
+pub struct Open;
+pub struct Closed;
+pub struct Door<State>(PhantomData<State>);
+
+impl Door<Closed> {
+    fn open(self) -> Door<Open> { Door(PhantomData) }
+}
+
+pub fn main() {
+    let door = Door::<Closed>(PhantomData);
+    let door = door.open();
+    door.«open»();
+}
+--- fixed
+use std::marker::PhantomData;
+
+pub struct Open;
+pub struct Closed;
+pub struct Door<State>(PhantomData<State>);
+
+impl Door<Closed> {
+    fn open(self) -> Door<Open> { Door(PhantomData) }
+}
+impl Door<Open> {
+    fn close(self) -> Door<Closed> { Door(PhantomData) }
+}
+
+pub fn main() {
+    let door = Door::<Closed>(PhantomData);
+    let door = door.open();
+    door.close().open();
+}

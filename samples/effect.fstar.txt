@@ -1,0 +1,23 @@
+lang: F*
+tool: fstar
+file: Sneaky.fst
+--- broken
+module Sneaky
+open FStar.IO
+open FStar.All
+
+let double (n:int) : Tot int = n * 2
+
+let sneaky (n:int) : Tot int =
+  «print_string "just doubling, honest"»;
+  n * 2
+--- fixed
+module Sneaky
+open FStar.IO
+open FStar.All
+
+let double (n:int) : Tot int = n * 2
+
+let sneaky (n:int) : ML int =
+  print_string "doubling";
+  n * 2

@@ -1,0 +1,27 @@
+lang: Koka
+tool: koka
+file: doubling.kk
+--- broken
+fun double(n : int) : total int
+  n * 2
+
+fun first(xs : list<int>) : exn int
+  match xs
+    Cons(x) -> x
+    Nil     -> throw("empty")
+
+fun sneaky(n : int) : total int
+  «println("just doubling, honest")»
+  n * 2
+--- fixed
+fun double(n : int) : total int
+  n * 2
+
+fun first(xs : list<int>) : exn int
+  match xs
+    Cons(x) -> x
+    Nil     -> throw("empty")
+
+fun honest(n : int) : console int
+  println("doubling")
+  n * 2

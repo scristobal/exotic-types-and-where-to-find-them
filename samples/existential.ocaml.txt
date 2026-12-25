@@ -1,0 +1,15 @@
+lang: OCaml
+tool: ocaml
+file: shelf.ml
+--- broken
+type showable = Show : 'a * ('a -> string) -> showable
+
+let shelf = [ Show (7, string_of_int); Show ("seven", Fun.id) ]
+
+let take_out (Show (x, _)) = «x»
+--- fixed
+type showable = Show : 'a * ('a -> string) -> showable
+
+let shelf = [ Show (7, string_of_int); Show ("seven", Fun.id) ]
+
+let label (Show (x, show)) = show x

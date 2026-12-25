@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exotic types and where to find them</title>
+<meta name="description" content="A field guide to refinement types, pattern types, linear types and eleven other unusual types, with the compilers that support each one today.">
+<meta property="og:title" content="Exotic types and where to find them">
+<meta property="og:description" content="A field guide to fourteen unusual types and the compilers that support them today.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffb000'/%3E%3Cpath d='M2 4.5h6M6 8h8M2 11.5h7' stroke='%2314110c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="samples.js" defer></script>
+<script src="toys.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#index">Skip to the index</a>
+
+<header class="hero" id="top">
+  <div class="hero-text">
+    <h1>Exotic types and where to find them</h1>
+    <p class="lede">A type is a set of values. Most languages hand you a few big sets and stop there. This is a guide to the stranger ones: types with conditions attached, types you must use exactly once, types with no values at all, and the compilers that support them today.</p>
+
+    <form class="predicate" id="predicate">
+      <label for="expr">Write a condition on <code>v</code> and watch the markings change</label>
+      <div class="predicate-line">
+        <span aria-hidden="true">{ v: u8 |</span>
+        <input id="expr" type="text" value="v % 7 &lt; 3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="verdict">
+        <span aria-hidden="true">}</span>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="Example conditions"></div>
+      <p class="verdict" id="verdict" aria-live="polite">111 of 256 values pass.</p>
+    </form>
+  </div>
+  <figure class="hero-hide">
+    <svg id="hero-hide" viewBox="0 0 16 16" role="img" aria-label="A 16 by 16 grid of the 256 u8 values. The values that pass the condition are filled in."></svg>
+    <figcaption id="probe">Each cell is one u8, from 0 at the top left to 255 at the bottom right.</figcaption>
+  </figure>
+</header>
+
+<nav class="bar" aria-label="Sections">
+  <a href="#index">Index</a>
+  <a href="#values">Which values?</a>
+  <a href="#uses">How many uses?</a>
+  <a href="#knowledge">What does it know?</a>
+  <a href="#behaviour">What happens?</a>
+  <a href="#map">Range map</a>
+  <a href="#reading">Reading</a>
+  <label class="everywhere">Examples in <select id="everywhere"><option value="">the best fit</option></select></label>
+</nav>
+
+<main>
+
+<section class="index wrap" id="index">
+  <h2>Find it by the bug</h2>
+  <p class="intro">Each of these types exists to rule out one kind of mistake. Look for the mistake you recognise. Every picture further down is a small working model, so press things.</p>
+
+  <div class="tray">
+    <h3><a href="#values">Which values are allowed?</a></h3>
+    <ul>
+      <li><a href="#refinement" data-type="refinement"><svg data-hide="refinement" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Refinement</b><span>A 142% discount got through.</span></a></li>
+      <li><a href="#pattern" data-type="pattern"><svg data-hide="pattern" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Pattern</b><span>Wrapping it in Option doubled its size.</span></a></li>
+      <li><a href="#literal" data-type="literal"><svg data-hide="literal" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Literal</b><span>Someone typed "margin-up".</span></a></li>
+      <li><a href="#never" data-type="never"><svg data-hide="never" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Never</b><span>A new case was added and one switch missed it.</span></a></li>
+      <li><a href="#quotient" data-type="quotient"><svg data-hide="quotient" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Quotient</b><span>Two equal values gave different answers.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#uses">How many times can you use it?</a></h3>
+    <ul>
+      <li><a href="#linear" data-type="linear"><svg data-hide="linear" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Linear</b><span>A transaction was never committed or rolled back.</span></a></li>
+      <li><a href="#affine" data-type="affine"><svg data-hide="affine" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Affine</b><span>The file was read after it was closed.</span></a></li>
+      <li><a href="#uniqueness" data-type="uniqueness"><svg data-hide="uniqueness" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Uniqueness</b><span>A whole array was copied to change one element.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#knowledge">What does the type know?</a></h3>
+    <ul>
+      <li><a href="#dependent" data-type="dependent"><svg data-hide="dependent" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Dependent</b><span>Something took the head of an empty list.</span></a></li>
+      <li><a href="#gadt" data-type="gadt"><svg data-hide="gadt" viewBox="0 0 16 16" aria-hidden="true"></svg><b>GADT</b><span>The interpreter is full of cases that can't happen.</span></a></li>
+      <li><a href="#phantom" data-type="phantom"><svg data-hide="phantom" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Phantom</b><span>An order ID was passed as a user ID.</span></a></li>
+      <li><a href="#existential" data-type="existential"><svg data-hide="existential" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Existential</b><span>Callers rely on a detail you wanted to change.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#behaviour">What happens when it runs?</a></h3>
+    <ul>
+      <li><a href="#effect" data-type="effect"><svg data-hide="effect" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Effect</b><span>A function that looked pure was printing.</span></a></li>
+      <li><a href="#session" data-type="session"><svg data-hide="session" viewBox="0 0 16 16" aria-hidden="true"></svg><b>Session</b><span>Client and server were each waiting for the other.</span></a></li>
+    </ul>
+  </div>
+
+  <dl class="legend">
+    <div><dt data-s="Built in">Built in</dt><dd>Part of the language. Nothing to switch on.</dd></div>
+    <div><dt data-s="Opt-in">Opt-in</dt><dd>Needs a flag, an extension, a nightly build or a fork.</dd></div>
+    <div><dt data-s="Add-on">Add-on</dt><dd>Comes from a library or a compiler plugin.</dd></div>
+    <div><dt>59 examples</dt><dd>Each one is compiled twice: broken and fixed.</dd></div>
+  </dl>
+</section>
+
+<!-- ============================ VALUES ============================ -->
+<section class="group wrap" id="values">
+  <h2>Which values are allowed?</h2>
+  <p class="intro">Start with a type you know and change the set. You can remove some values, keep only a few, remove them all, or declare that some of them are the same.</p>
+</section>
+
+<article class="entry band" id="refinement" data-type="refinement" data-name="Refinement">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="refinement">
+      <svg data-hide="refinement" viewBox="0 0 16 16" role="img" aria-label="Dashes running diagonally across the grid"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Refinement types</h3>
+      <p class="notation">{ v: T | p(v) }</p>
+      <p>An ordinary type plus a condition. You write the condition in the signature, and the compiler has to prove it at every call. It usually passes the question to an SMT solver such as Z3, so you don't write the proof yourself.</p>
+      <p>The checker also reads your control flow. Switch the example to <em>Fixed</em> and look at the <code>if</code>. Inside it, the checker knows that <code>typed &lt;= 100</code>, so the very same call is now accepted.</p>
+      <p>The catch is that the condition has to be something a solver can decide. Linear arithmetic is fine. Multiply two unknowns together and it may give up.</p>
+      <p>Freeman and Pfenning named the idea in 1991. Liquid types made it practical in 2008 by inferring most of the annotations.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="refinement"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Add-on"><b>Rust</b> Flux, a checker that runs on top of rustc</li>
+          <li data-l="Haskell" data-s="Add-on"><b>Haskell</b> Liquid Haskell, a GHC plugin</li>
+          <li data-l="Scala" data-s="Add-on"><b>Scala</b> the Iron library</li>
+          <li data-l="F*" data-s="Built in"><b>F*</b> used throughout the language</li>
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> <code>{ n : Nat // n ≤ 100 }</code>, but you supply the proof</li>
+          <li data-l="*" data-n="Dafny" data-s="Built in"><b>Dafny</b> subset types</li>
+        <li data-l="*" data-n="Ada" data-s="Built in"><b>Ada</b> subtype predicates, checked at run time unless you prove them with SPARK</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry band" id="pattern" data-type="pattern" data-name="Pattern">
+  <div class="wrap spread">
+    <figure class="plate niche" id="niche">
+      <svg id="niche-hide" viewBox="0 0 16 16" role="img" aria-label="The 256 u8 values. Values inside the range are filled in, spare values are small dots, and the value used for None is a ring."></svg>
+      <figcaption>
+        <div class="sliders">
+          <label>First value <output id="lo-out">0</output><input type="range" id="lo" min="0" max="255" value="0"></label>
+          <label>Last value <output id="hi-out">100</output><input type="range" id="hi" min="0" max="255" value="100"></label>
+        </div>
+        <p class="readout" id="niche-out" aria-live="polite"><code>Option&lt;u8 is 0..=100&gt;</code> takes 1 byte. None is stored as 255.</p>
+        <p class="small">Dots are spare values. The ring is the one rustc picks for None. The rule was fitted to rustc nightly's output and matched all 900 ranges tried.</p>
+      </figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Pattern types</h3>
+      <p class="notation">T is pat</p>
+      <p>A base type restricted by a pattern, like the ones in a <code>match</code> arm. This is deliberately a much weaker idea than a refinement. There's no solver. The compiler only needs to know which bit patterns can never occur.</p>
+      <p>It uses them for layout. A <code>Percent</code> is never 101 to 255, so <code>Option&lt;Percent&gt;</code> can store <code>None</code> in one of those spare values and still fit in one byte. Drag the sliders to try other ranges.</p>
+      <p>You may already depend on them. In nightly's standard library, <code>NonNull&lt;T&gt;</code> wraps <code>pattern_type!(*const T is !null)</code>, and <code>Box</code> wraps <code>NonNull</code>. That's how <code>Option&lt;Box&lt;T&gt;&gt;</code> stays the size of one pointer.</p>
+      <p><strong>How to tell it from a refinement:</strong> compare the two <code>if</code>s. Above, Flux learned from <code>typed &lt;= 100</code>. Here rustc doesn't learn from <code>x &lt;= 100</code>, so <code>x</code> is still a plain <code>u8</code>. The standard library has no safe conversion yet either.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="pattern"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Opt-in"><b>Rust</b> nightly only, behind <code>pattern_types</code> (<a href="https://github.com/rust-lang/rust/issues/123646">#123646</a>)</li>
+          <li data-l="*" data-n="Ada" data-s="Built in"><b>Ada</b> an older relative: <code>range 0 .. 100</code>. Usually checked at run time, but GNAT warns about constants like this one, and here warnings count as errors</li>
+        <li data-l="*" data-n="Pascal" data-s="Built in"><b>Pascal</b> subrange types, the same idea</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="literal" data-type="literal" data-name="Literal">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="literal">
+      <svg data-hide="literal" viewBox="0 0 16 16" role="img" aria-label="Eight dots in two rows of four"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Literal types</h3>
+      <p class="notation">"top"</p>
+      <p>A type with exactly one value. <code>"top"</code> is the type whose only member is the string <code>"top"</code>. Join several with <code>|</code> and you have an enum made of plain strings.</p>
+      <p>TypeScript goes further with template literal types, which build new strings by multiplying the options together. They can also take strings apart, which is how some routers work out that <code>"/zoo/:id"</code> needs an <code>id</code>.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="literal"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="TypeScript" data-s="Built in"><b>TypeScript</b> literals, unions and templates</li>
+          <li data-l="Scala" data-s="Built in"><b>Scala</b> <code>val side: "top" = "top"</code></li>
+          <li data-l="*" data-n="Python" data-s="Built in"><b>Python</b> <code>Literal["top"]</code>, enforced by type checkers and not at run time</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="never" data-type="never" data-name="Never">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="never">
+      <svg data-hide="never" viewBox="0 0 16 16" role="img" aria-label="An empty grid"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>The never type</h3>
+      <p class="notation">!</p>
+      <p>The empty set. A function that returns never doesn't return: it loops forever, panics or exits. And because no value of this type can exist, the compiler can skip any code that would need one.</p>
+      <p>So <code>Result&lt;String, !&gt;</code> is a result that can't fail, and you can unpack it without handling the error. After about a decade as an unstable feature, this works on stable Rust as of 1.100, released in November 2026.</p>
+      <p>In TypeScript, never is what's left once you've handled every case. Assign the leftovers to it and the compiler tells you what you forgot.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="never"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Built in"><b>Rust</b> <code>!</code>, in any position since 1.100</li>
+          <li data-l="TypeScript" data-s="Built in"><b>TypeScript</b> <code>never</code></li>
+          <li data-l="Swift" data-s="Built in"><b>Swift</b> <code>Never</code></li>
+          <li data-l="Scala" data-s="Built in"><b>Scala</b> <code>Nothing</code></li>
+          <li data-l="Haskell" data-s="Built in"><b>Haskell</b> <code>Void</code>, from <code>Data.Void</code></li>
+          <li data-l="OCaml" data-s="Built in"><b>OCaml</b> <code>type t = |</code></li>
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> <code>Empty</code></li>
+          <li data-l="Idris 2" data-s="Built in"><b>Idris 2</b> <code>Void</code></li>
+          <li data-l="*" data-n="Kotlin, Python, PHP" data-s="Built in"><b>Kotlin, Python, PHP</b> <code>Nothing</code>, <code>Never</code>, <code>never</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="quotient" data-type="quotient" data-name="Quotient">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="quotient">
+      <svg data-hide="quotient" viewBox="0 0 16 16" role="img" aria-label="Every cell filled, in five colours that repeat along diagonals"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Quotient types</h3>
+      <p class="notation">T / ~</p>
+      <p>The opposite of a refinement. Nothing is removed. Instead you declare that some values are the same. On a clock face, 3 and 15 are the same hour.</p>
+      <p>From then on, every function out of the type has to give equal answers for equal inputs, and you have to prove that it does. This <code>angle</code> forgets to wrap around, so 3 and 15 would point in different directions, and Lean asks for a proof that can't exist.</p>
+      <p>Fractions fit this shape (1/2 is 2/4), and so do sets, if you see them as lists where order and repeats don't count.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="quotient"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> <code>Quot</code> is part of the core logic</li>
+          <li data-l="*" data-n="Isabelle/HOL" data-s="Built in"><b>Isabelle/HOL</b> <code>quotient_type</code></li>
+          <li data-l="*" data-n="Agda" data-s="Opt-in"><b>Agda</b> in cubical mode, as higher inductive types</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ USES ============================ -->
+<section class="group wrap" id="uses">
+  <h2>How many times can you use it?</h2>
+  <div class="two">
+    <div>
+      <p class="intro">Are linear types related to refinement types? They're neighbours, but they answer different questions. A refinement limits <em>which values</em> you can have. A linear type doesn't care about the value, and limits <em>how many times</em> you use it.</p>
+      <p>They work well together. Flux can track a refinement through a mutation because Rust's ownership rules guarantee that nobody else holds a writable alias to the same data.</p>
+      <p>The family is known as <em>substructural</em> types. Ordinary variables can be ignored or used again as you like. Each member takes away one or both of those freedoms.</p>
+    </div>
+    <table class="uses">
+      <caption>What the compiler says if you use a variable…</caption>
+      <thead><tr><th scope="col">Discipline</th><th scope="col">never</th><th scope="col">once</th><th scope="col">twice</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ordinary</th><td>fine</td><td>fine</td><td>fine</td></tr>
+        <tr><th scope="row">Affine</th><td>fine</td><td>fine</td><td class="no">error</td></tr>
+        <tr><th scope="row">Relevant</th><td class="no">error</td><td>fine</td><td>fine</td></tr>
+        <tr><th scope="row">Linear</th><td class="no">error</td><td>fine</td><td class="no">error</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<article class="entry band" id="linear" data-type="linear" data-name="Linear">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="linear">
+      <svg data-hide="linear" viewBox="0 0 16 16" role="img" aria-label="Sixteen dots, exactly one in each row and column"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Linear types</h3>
+      <p class="notation">A ⊸ B</p>
+      <p>Must be used exactly once. That suits anything with an obligation attached: a file to close, a transaction to commit or roll back, memory to free. Forget it and you get an error. Do it twice and you get an error.</p>
+      <p>Haskell puts the rule on the function arrow. <code>Handle %1 -&gt; Closed</code> promises that if the result is consumed once, the handle is consumed once too. GHC is strict about this: even matching the handle's contents with <code>_</code> counts as dropping them.</p>
+      <p>The idea comes from Girard's linear logic (1987). Wadler brought it to programmers in 1990 with a paper called <cite>Linear types can change the world!</cite></p>
+      <p>Rust isn't on this list. Its types are affine, so you can always walk away from a value. A nightly-only <a href="https://github.com/rust-lang/rust/issues/165370"><code>Forget</code> trait</a> is an early step towards types you can't silently leak.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="linear"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Haskell" data-s="Opt-in"><b>Haskell</b> the <code>LinearTypes</code> extension, since GHC 9.0</li>
+          <li data-l="Idris 2" data-s="Built in"><b>Idris 2</b> mark an argument with quantity <code>1</code></li>
+          <li data-l="*" data-n="Austral" data-s="Built in"><b>Austral</b> designed around them</li>
+          <li data-l="*" data-n="Mojo" data-s="Built in"><b>Mojo</b> as “explicitly destroyed” types</li>
+          <li data-l="*" data-n="Move" data-s="Built in"><b>Move</b> any struct without the <code>drop</code> ability</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="affine" data-type="affine" data-name="Affine">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="affine">
+      <svg data-hide="affine" viewBox="0 0 16 16" role="img" aria-label="Ten dots, with at most one in each row and six rows empty"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Affine types</h3>
+      <p class="notation">at most once</p>
+      <p>You can drop it, but you can't use it twice. If you've written Rust, you've used these every day: moving a value is its one use.</p>
+      <p>This rules out use-after-close and double free. It doesn't make you finish anything, though. Rust runs destructors for values you drop, but <code>mem::forget</code> is safe to call, so a destructor isn't guaranteed to run.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="affine"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Built in"><b>Rust</b> every type that isn't <code>Copy</code></li>
+          <li data-l="Swift" data-s="Built in"><b>Swift</b> <code>~Copyable</code> types, since 5.9</li>
+          <li data-l="OCaml" data-s="Opt-in"><b>OCaml</b> the <code>once</code> mode in OxCaml, Jane Street's fork</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="uniqueness" data-type="uniqueness" data-name="Uniqueness">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="uniqueness">
+      <svg data-hide="uniqueness" viewBox="0 0 16 16" role="img" aria-label="The top eight rows have one dot each. The bottom eight rows have several."></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Uniqueness types</h3>
+      <p class="notation">*T</p>
+      <p>Easy to mistake for linear types, but they look the other way in time. Linear is a promise about the future: I will use this once. Unique is a fact about the past: nobody else has a reference to this.</p>
+      <p>That fact lets a pure language update memory in place. If you hold the only reference to an array, nobody can tell whether you copied it or overwrote it. Futhark, a language for GPUs, relies on this to keep array code both pure and fast.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="uniqueness"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="OCaml" data-s="Opt-in"><b>OCaml</b> the <code>unique</code> mode in OxCaml</li>
+          <li data-l="*" data-n="Futhark" data-s="Built in"><b>Futhark</b> written <code>*[]i32</code></li>
+          <li data-l="*" data-n="Clean" data-s="Built in"><b>Clean</b> even I/O works by passing around a unique <code>*World</code></li>
+          <li data-l="*" data-n="Mercury" data-s="Built in"><b>Mercury</b> the <code>di</code> and <code>uo</code> modes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ KNOWLEDGE ============================ -->
+<section class="group wrap" id="knowledge">
+  <h2>What does the type know?</h2>
+  <p class="intro">These types carry facts for the compiler: a length, a state, which case you're in. Much of that is gone by the time the program runs. The last one does the reverse and hides a fact on purpose.</p>
+</section>
+
+<article class="entry band" id="dependent" data-type="dependent" data-name="Dependent">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="dependent">
+      <svg data-hide="dependent" viewBox="0 0 16 16" role="img" aria-label="A staircase. The top row is empty and each row has one more filled cell than the row above."></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Dependent types</h3>
+      <p class="notation">(n : Nat) → Vec α n</p>
+      <p>A type that mentions a value. <code>Vec α 3</code> is a list of exactly three things, and that 3 can be any expression, including one computed from an argument.</p>
+      <p><code>head</code> asks for a <code>Vec α (n + 1)</code>. An empty vector has length 0, and 0 is never <code>n + 1</code>, so there's no empty case to handle and no exception to throw. In the same way, <code>zip</code> can insist on two vectors of equal length.</p>
+      <p>If types can mention any value, they can also state theorems. That's why these languages double as proof assistants. It's also the cost: with a refinement type the solver finds the proof, and here some of that work is yours.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="dependent"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> the easiest place to start today</li>
+          <li data-l="Idris 2" data-s="Built in"><b>Idris 2</b> built for programming first, proofs second</li>
+          <li data-l="F*" data-s="Built in"><b>F*</b> combined with refinements and a solver</li>
+          <li data-l="*" data-n="Agda" data-s="Built in"><b>Agda</b> with a taste for Unicode</li>
+        <li data-l="*" data-n="Rocq" data-s="Built in"><b>Rocq</b> the new name for Coq</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="gadt" data-type="gadt" data-name="GADT">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="gadt">
+      <svg data-hide="gadt" viewBox="0 0 16 16" role="img" aria-label="Four horizontal bands. Two fill the left half, one fills the right half, and one fills the whole width."></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>GADTs</h3>
+      <p class="notation">Con :: … → T Int</p>
+      <p>Generalized algebraic data types. In a normal generic enum, every case builds the same <code>Expr a</code>. In a GADT, each case says which <code>a</code> it builds.</p>
+      <p>It works in reverse too. When <code>eval</code> matches on <code>Num</code>, the compiler learns that <code>a</code> is <code>Int</code>, so returning a plain number is fine. There are no runtime tags to check and no “expected a number” branch, because adding a boolean can't be written in the first place.</p>
+      <p>Think of it as a small, practical piece of dependent typing. The type depends on which constructor you used, but not on arbitrary values.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="gadt"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Haskell" data-s="Built in"><b>Haskell</b> recent GHCs accept them with no extension</li>
+          <li data-l="OCaml" data-s="Built in"><b>OCaml</b> since 4.00</li>
+          <li data-l="Scala" data-s="Built in"><b>Scala</b> Scala 3 enums whose cases extend <code>Expr[Int]</code></li>
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> as inductive families, like <code>Vec</code> above</li>
+          <li data-l="Idris 2" data-s="Built in"><b>Idris 2</b> the same</li>
+          <li data-l="F*" data-s="Built in"><b>F*</b> the same</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="phantom" data-type="phantom" data-name="Phantom">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="phantom">
+      <svg data-hide="phantom" viewBox="0 0 16 16" role="img" aria-label="Two halves with identical markings on different background colours"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Phantom types and typestate</h3>
+      <p class="notation">Door&lt;Open&gt;</p>
+      <p>A type parameter that no field uses. <code>Door&lt;Open&gt;</code> and <code>Door&lt;Closed&gt;</code> have the same bytes, which here means none at all, but the compiler won't let you mix them up.</p>
+      <p>Use the label for identity and you get IDs that can't be swapped by accident. Use it for state and you get <em>typestate</em>: <code>open</code> only exists on closed doors, so opening one twice doesn't compile. It pairs well with affine types, since moving the old door stops you holding on to a stale one.</p>
+      <p>This is the easiest type here to start using. You can do it in most languages with generics.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="phantom"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Built in"><b>Rust</b> <code>PhantomData</code></li>
+          <li data-l="TypeScript" data-s="Built in"><b>TypeScript</b> as “branded” types: <code>string &amp; { __brand: "UserId" }</code></li>
+          <li data-l="Haskell" data-s="Built in"><b>Haskell</b> <code>newtype Id a = Id Int</code></li>
+          <li data-l="OCaml" data-s="Built in"><b>OCaml</b> abstract types with an unused parameter</li>
+          <li data-l="Scala" data-s="Built in"><b>Scala</b> often as opaque types</li>
+          <li data-l="Swift" data-s="Built in"><b>Swift</b> any generic struct with an unused parameter</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="existential" data-type="existential" data-name="Existential">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="existential">
+      <svg data-hide="existential" viewBox="0 0 16 16" role="img" aria-label="Faint markings that are hard to make out, with only the bottom rows in full colour"></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Existential types</h3>
+      <p class="notation">∃a. Show a ∧ a</p>
+      <p>“There is some type here, and I won't say which.” A generic function lets the caller pick the type. An existential lets the implementer pick it and keep it private.</p>
+      <p>So one shelf can hold a number next to a string, as long as each can be shown. You can show anything you take off the shelf. You can't ask what it was.</p>
+      <p>You've probably met one under another name: an interface value, a trait object, or a Rust function returning <code>impl Iterator</code>. Mitchell and Plotkin made the connection in a paper titled <cite>Abstract types have existential type</cite>.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="existential"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Haskell" data-s="Built in"><b>Haskell</b> <code>forall</code> inside a constructor</li>
+          <li data-l="Rust" data-s="Built in"><b>Rust</b> <code>dyn Trait</code>, and <code>impl Trait</code> as a return type</li>
+          <li data-l="Swift" data-s="Built in"><b>Swift</b> <code>any P</code> and <code>some P</code></li>
+          <li data-l="OCaml" data-s="Built in"><b>OCaml</b> first-class modules and GADTs</li>
+          <li data-l="Scala" data-s="Built in"><b>Scala</b> abstract type members and wildcards</li>
+          <li data-l="Lean" data-s="Built in"><b>Lean</b> <code>Sigma</code>, or <code>∃</code> for proofs</li>
+          <li data-l="Idris 2" data-s="Built in"><b>Idris 2</b> dependent pairs</li>
+          <li data-l="F*" data-s="Built in"><b>F*</b> dependent pairs</li>
+          <li data-l="*" data-n="Java" data-s="Built in"><b>Java</b> wildcards, as in <code>List&lt;?&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ BEHAVIOUR ============================ -->
+<section class="group wrap" id="behaviour">
+  <h2>What happens when it runs?</h2>
+  <p class="intro">Most signatures tell you what goes in and what comes out. These also describe what happens in between.</p>
+</section>
+
+<article class="entry band" id="effect" data-type="effect" data-name="Effect">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="effect">
+      <svg data-hide="effect" viewBox="0 0 16 16" role="img" aria-label="Four columns of blocks that switch on and off in a binary counting pattern. The top row is empty."></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Effect types</h3>
+      <p class="notation">a → e b</p>
+      <p>The function's type lists what it might do as well as what it returns: throw, print, loop forever, read a file. In Koka, a function marked <code>total</code> does none of those. In the example, <code>sneaky</code> claims to be total and then prints, so it's rejected.</p>
+      <p>Effects are inferred, and they flow through higher-order functions. <code>map</code> has whatever effects its argument has, so you don't need separate versions for pure and throwing callbacks.</p>
+      <p>You may have used a crude version already. Java's checked exceptions track one effect, without the inference that makes it bearable.</p>
+      <p><strong>Don't confuse them with effect handlers.</strong> OCaml 5 has handlers, but its types don't tell you which effects a function performs.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="effect"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="*" data-n="Koka, Effekt" data-s="Built in"><b>Koka, Effekt</b> languages designed around effects</li>
+        <li data-l="*" data-n="Flix" data-s="Built in"><b>Flix</b> effects next to logic programming</li>
+        <li data-l="*" data-n="Java" data-s="Built in"><b>Java</b> checked exceptions, for that one effect</li>
+          <li data-l="*" data-n="Unison" data-s="Built in"><b>Unison</b> calls them abilities</li>
+          <li data-l="F*" data-s="Built in"><b>F*</b> <code>Tot</code>, <code>Dv</code>, <code>ST</code> and your own</li>
+          <li data-l="Scala" data-s="Opt-in"><b>Scala</b> capture checking, still experimental, tracks which capabilities a value holds</li>
+          <li data-l="Haskell" data-s="Add-on"><b>Haskell</b> libraries such as effectful</li>
+          <li data-l="TypeScript" data-s="Add-on"><b>TypeScript</b> the Effect library: <code>Effect&lt;A, E, R&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="session" data-type="session" data-name="Session">
+  <div class="wrap spread">
+    <figure class="plate" data-toy="session">
+      <svg data-hide="session" viewBox="0 0 16 16" role="img" aria-label="Two columns of blocks. Wherever the left column is filled, the right column is empty."></svg>
+      <figcaption><div class="controls"></div><p class="readout" aria-live="polite"></p></figcaption>
+    </figure>
+    <div class="notes">
+      <h3>Session types</h3>
+      <p class="notation">!String. ?u32. end</p>
+      <p>A type for a whole conversation. <code>Customer</code> sends an order, then receives a price, then hangs up. Every step returns a channel with a new type that only allows the next step.</p>
+      <p>The other side doesn't need its own description. <code>Dual</code> flips every send and receive, so the two ends always match. As long as this is the only conversation they're having, neither side can get stuck waiting for a message the other will never send.</p>
+      <p>This is where several entries meet. The channel's type changes like typestate, and each step can only be used once, like a linear type. In an affine language such as Rust, one gap remains: you can still drop the channel halfway through.</p>
+    </div>
+    <div class="evidence">
+    <div class="bench" data-bench="session"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-l="Rust" data-s="Add-on"><b>Rust</b> the <code>par</code> and <code>dialectic</code> crates</li>
+          <li data-l="*" data-n="Links" data-s="Built in"><b>Links</b> a research language for the web</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ MAP ============================ -->
+<section class="map wrap" id="map">
+  <h2>Range map</h2>
+  <p class="intro">
+    <label for="lang">Show me what lives in</label>
+    <select id="lang"><option value="">every language</option></select>
+  </p>
+  <p id="lang-out" class="lang-out" aria-live="polite"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Which languages support which types">
+    <table id="map-table"></table>
+  </div>
+  <p class="small">Select a mark to see that example. Faded marks haven't been tested. An empty cell means there was nothing well established to list, not that the idea can't be encoded there.</p>
+</section>
+
+<section class="reading wrap" id="reading">
+  <h2>Further reading</h2>
+  <div class="cols">
+    <div>
+      <h3>Values</h3>
+      <ul>
+        <li><a href="https://arxiv.org/abs/2010.07763">Refinement Types: A Tutorial</a>, Jhala and Vazou</li>
+        <li><a href="https://www.cs.cmu.edu/~fp/papers/pldi91.pdf">Refinement Types for ML</a>, Freeman and Pfenning, 1991</li>
+        <li><a href="https://flux-rs.github.io/flux/">The Flux book</a></li>
+        <li><a href="https://ucsd-progsys.github.io/liquidhaskell/">Liquid Haskell</a></li>
+        <li><a href="https://doc.rust-lang.org/nightly/std/pat/index.html"><code>std::pat</code></a>, where pattern types live</li>
+        <li><a href="https://goals.rust-lang.org/2026/stabilize-never-type.html">Rust's plan to make never stable</a></li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html">Template literal types</a>, TypeScript handbook</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Uses</h3>
+      <ul>
+        <li><a href="https://homepages.inf.ed.ac.uk/wadler/topics/linear-logic.html">Wadler's papers on linear logic</a></li>
+        <li><a href="https://arxiv.org/abs/1710.09756">Linear Haskell</a>, Bernardy and others</li>
+        <li><a href="https://goals.rust-lang.org/2026/move-trait.html">Rust's goal for immobile types and guaranteed destructors</a></li>
+        <li><a href="https://blog.janestreet.com/oxidizing-ocaml-ownership/">Oxidizing OCaml: ownership</a>, Jane Street</li>
+        <li><a href="https://austral-lang.org/">Austral</a></li>
+        <li><a href="https://futhark.readthedocs.io/en/latest/language-reference.html">Futhark language reference</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Knowledge and behaviour</h3>
+      <ul>
+        <li><a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a></li>
+        <li><a href="https://idris2.readthedocs.io/en/latest/tutorial/multiplicities.html">Multiplicities in Idris 2</a>, where linear meets dependent</li>
+        <li><a href="https://koka-lang.github.io/koka/doc/book.html">The Koka book</a></li>
+        <li><a href="https://docs.scala-lang.org/scala3/reference/experimental/cc.html">Capture checking in Scala 3</a></li>
+        <li><a href="https://docs.rs/par">The <code>par</code> crate</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>All 59 examples were compiled in a sandbox with no network, using compilers pinned by a Nix flake. An example only counts if its broken version is rejected and its fixed version is accepted. The messages are complete, apart from terminal colours, progress lines and temporary paths. To repeat it, run <code>nix flake check</code>.</p>
+  <p>Languages marked “Not tested here” are listed from general knowledge, so check those before you rely on them.</p>
+  <p>This is version 3. <a href="../index.html">See all versions</a> or go <a href="#top">back to the top</a>.</p>
+</footer>
+</body>
+</html>

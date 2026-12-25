@@ -1,0 +1,15 @@
+lang: Scala
+tool: scalac
+file: spacing.scala
+--- broken
+type Side = "top" | "right" | "bottom" | "left"
+
+def margin(side: Side): String = s"margin-$side"
+
+val gap = margin(«"up"»)
+--- fixed
+type Side = "top" | "right" | "bottom" | "left"
+
+def margin(side: Side): String = s"margin-$side"
+
+val gap = margin("top")

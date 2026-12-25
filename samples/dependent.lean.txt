@@ -1,0 +1,25 @@
+lang: Lean
+tool: lean
+file: Vec.lean
+--- broken
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def Vec.head : Vec α (n + 1) → α
+  | .cons x _ => x -- no empty case needed
+
+def animals : Vec String 0 := .nil
+
+#eval «animals».head
+--- fixed
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def Vec.head : Vec α (n + 1) → α
+  | .cons x _ => x -- no empty case needed
+
+def animals : Vec String 1 := .cons "okapi" .nil
+
+#eval animals.head

@@ -1,0 +1,25 @@
+lang: F*
+tool: fstar
+file: Shelf.fst
+--- broken
+module Shelf
+
+type vec (a:Type) : nat -> Type =
+  | Nil  : vec a 0
+  | Cons : #n:nat -> a -> vec a n -> vec a (n + 1)
+
+let head (#a:Type) (#n:nat{n > 0}) (v:vec a n) : a =
+  match v with | Cons x _ -> x
+
+let first : string = head «(Nil #string)»
+--- fixed
+module Shelf
+
+type vec (a:Type) : nat -> Type =
+  | Nil  : vec a 0
+  | Cons : #n:nat -> a -> vec a n -> vec a (n + 1)
+
+let head (#a:Type) (#n:nat{n > 0}) (v:vec a n) : a =
+  match v with | Cons x _ -> x
+
+let first : string = head (Cons "okapi" Nil)

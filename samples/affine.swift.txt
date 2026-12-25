@@ -1,0 +1,24 @@
+lang: Swift
+tool: swiftc
+file: gate.swift
+--- broken
+struct Ticket: ~Copyable {}
+
+func admit(_ ticket: consuming Ticket) {}
+
+func gate() {
+  let «ticket» = Ticket()
+  admit(ticket)
+  admit(ticket)
+}
+--- fixed
+struct Ticket: ~Copyable {}
+
+func admit(_ ticket: consuming Ticket) {}
+
+func gate() {
+  let ticket = Ticket()
+  let friend = Ticket()
+  admit(ticket)
+  admit(friend)
+}

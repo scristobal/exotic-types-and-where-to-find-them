@@ -1,0 +1,22 @@
+lang: Swift
+tool: swiftc
+file: stop.swift
+--- broken
+func stop(_ why: String) -> Never {
+  print(why)
+«}»
+
+func seat(_ n: Int?) -> Int {
+  guard let n else { stop("no seat") }
+  return n
+}
+--- fixed
+func stop(_ why: String) -> Never {
+  print(why)
+  fatalError(why)
+}
+
+func seat(_ n: Int?) -> Int {
+  guard let n else { stop("no seat") }
+  return n
+}

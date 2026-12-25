@@ -1,0 +1,25 @@
+lang: Haskell
+tool: ghc
+file: Greet.hs
+--- broken
+module Greet where
+import Data.Void
+
+greet :: String -> Either Void String
+greet name = Right ("hello, " ++ name)
+
+text :: String
+text = case greet "okapi" of
+  Right t -> t
+  Left v  -> «v»
+--- fixed
+module Greet where
+import Data.Void
+
+greet :: String -> Either Void String
+greet name = Right ("hello, " ++ name)
+
+text :: String
+text = case greet "okapi" of
+  Right t -> t
+  Left v  -> absurd v -- turns Void into anything

@@ -1,0 +1,23 @@
+lang: Swift
+tool: swiftc
+file: ids.swift
+--- broken
+enum User {}
+enum Order {}
+struct Id<Kind> { let n: Int }
+
+func refund(_ user: Id<User>, _ order: Id<Order>) {}
+
+func run(user: Id<User>, order: Id<Order>) {
+  refund(«order», user)
+}
+--- fixed
+enum User {}
+enum Order {}
+struct Id<Kind> { let n: Int }
+
+func refund(_ user: Id<User>, _ order: Id<Order>) {}
+
+func run(user: Id<User>, order: Id<Order>) {
+  refund(user, order)
+}

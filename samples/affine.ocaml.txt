@@ -1,0 +1,10 @@
+lang: OCaml
+tool: oxcaml
+file: gate.ml
+--- broken
+let gate (admit @ once) =
+  admit ();
+  «admit» ()
+--- fixed
+let gate (admit @ once) =
+  admit ()

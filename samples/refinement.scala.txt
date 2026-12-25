@@ -1,0 +1,23 @@
+lang: Scala
+tool: scalac-iron
+file: discount.scala
+--- broken
+import io.github.iltotore.iron.*
+import io.github.iltotore.iron.constraint.numeric.*
+
+type Percent = Int :| Interval.Closed[0, 100]
+
+def discount(price: Int, off: Percent): Int =
+  price - price * off / 100
+
+val sale = discount(80, «142»)
+--- fixed
+import io.github.iltotore.iron.*
+import io.github.iltotore.iron.constraint.numeric.*
+
+type Percent = Int :| Interval.Closed[0, 100]
+
+def discount(price: Int, off: Percent): Int =
+  price - price * off / 100
+
+val sale = discount(80, 25)

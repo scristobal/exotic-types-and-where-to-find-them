@@ -1,0 +1,23 @@
+lang: Lean
+tool: lean
+file: Hour.lean
+--- broken
+def Hour := Quot fun (a b : Nat) => a % 12 = b % 12
+
+def Hour.mk (n : Nat) : Hour := Quot.mk _ n
+
+example : Hour.mk 15 = Hour.mk 3 := Quot.sound rfl
+
+def Hour.angle : Hour → Nat :=
+  Quot.lift (fun n => «n * 30»)
+    (by intro a b h; simp_all)
+--- fixed
+def Hour := Quot fun (a b : Nat) => a % 12 = b % 12
+
+def Hour.mk (n : Nat) : Hour := Quot.mk _ n
+
+example : Hour.mk 15 = Hour.mk 3 := Quot.sound rfl
+
+def Hour.angle : Hour → Nat :=
+  Quot.lift (fun n => n % 12 * 30)
+    (by intro a b h; simp_all)

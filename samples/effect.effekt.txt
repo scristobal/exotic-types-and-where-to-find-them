@@ -1,0 +1,24 @@
+lang: Effekt
+tool: effekt
+file: keeper.effekt
+--- broken
+effect missing(): Nothing
+
+def readTag(n: Int): String / missing =
+  if (n == 0) do missing() else "okapi"
+
+def label(n: Int): String / {} =
+  «readTag(n)»
+
+def main() = println(label(1))
+--- fixed
+effect missing(): Nothing
+
+def readTag(n: Int): String / missing =
+  if (n == 0) do missing() else "okapi"
+
+def label(n: Int): String / {} =
+  try readTag(n)
+  with missing { "unlabelled" }
+
+def main() = println(label(1))

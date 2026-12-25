@@ -1,0 +1,19 @@
+lang: Java
+tool: javac
+file: Shelf.java
+--- broken
+import java.util.*;
+
+class Shelf {
+  static void add(List<?> shelf) {
+    shelf.add(«"seven"»);
+  }
+}
+--- fixed
+import java.util.*;
+
+class Shelf {
+  static void show(List<?> shelf) {
+    for (Object x : shelf) System.out.println(x);
+  }
+}

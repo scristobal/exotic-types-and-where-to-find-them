@@ -1,0 +1,13 @@
+lang: TypeScript
+tool: tsc
+file: spacing.ts
+--- broken
+type Side = "top" | "right" | "bottom" | "left";
+type Spacing = `margin-${Side}` | `padding-${Side}`;
+
+const gap: Spacing = «"margin-up"»;
+--- fixed
+type Side = "top" | "right" | "bottom" | "left";
+type Spacing = `margin-${Side}` | `padding-${Side}`;
+
+const gap: Spacing = "margin-top";

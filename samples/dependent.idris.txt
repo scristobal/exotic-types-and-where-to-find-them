@@ -1,0 +1,21 @@
+lang: Idris 2
+tool: idris2
+file: Shelf.idr
+--- broken
+import Data.Vect
+
+animals : Vect 0 String
+animals = []
+
+-- head : Vect (S len) elem -> elem
+first : String
+first = head «animals»
+--- fixed
+import Data.Vect
+
+animals : Vect 1 String
+animals = ["okapi"]
+
+-- head : Vect (S len) elem -> elem
+first : String
+first = head animals

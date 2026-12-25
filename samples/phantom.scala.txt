@@ -1,0 +1,21 @@
+lang: Scala
+tool: scalac
+file: ids.scala
+--- broken
+sealed trait User
+sealed trait Order
+case class Id[Kind](n: Int)
+
+def refund(user: Id[User], order: Id[Order]): Unit = ()
+
+def run(user: Id[User], order: Id[Order]) =
+  refund(«order», user)
+--- fixed
+sealed trait User
+sealed trait Order
+case class Id[Kind](n: Int)
+
+def refund(user: Id[User], order: Id[Order]): Unit = ()
+
+def run(user: Id[User], order: Id[Order]) =
+  refund(user, order)

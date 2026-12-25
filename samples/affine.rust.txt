@@ -1,0 +1,24 @@
+lang: Rust
+tool: rustc
+file: gate.rs
+--- broken
+struct Ticket;
+
+fn admit(_ticket: Ticket) {}
+
+pub fn main() {
+    let ticket = Ticket;
+    admit(ticket);
+    admit(«ticket»);
+}
+--- fixed
+struct Ticket;
+
+fn admit(_ticket: Ticket) {}
+
+pub fn main() {
+    let ticket = Ticket;
+    let friend = Ticket;
+    admit(ticket);
+    admit(friend);
+}

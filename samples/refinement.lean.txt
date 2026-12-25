@@ -1,0 +1,22 @@
+lang: Lean
+tool: lean
+file: Discount.lean
+--- broken
+def Percent := { n : Nat // n ≤ 100 }
+
+def discount (price : Nat) (off : Percent) : Nat :=
+  price - price * off.val / 100
+
+def checkout (price typed : Nat) : Nat :=
+  discount price ⟨typed, «by omega»⟩
+--- fixed
+def Percent := { n : Nat // n ≤ 100 }
+
+def discount (price : Nat) (off : Percent) : Nat :=
+  price - price * off.val / 100
+
+def checkout (price typed : Nat) : Nat :=
+  if h : typed ≤ 100 then
+    discount price ⟨typed, h⟩ -- h is the proof
+  else
+    price

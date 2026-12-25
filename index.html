@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exotic types and where to find them: all versions</title>
+<meta name="description" content="Six versions of a guide to refinement types, pattern types, linear types and their relatives.">
+<style>
+@font-face { font-family: "Dela Gothic One"; src: url(v5/fonts/dela-gothic-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(v5/fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --bg: #f1f4f2; --text: #14110c; --muted: #55605a; --line: #cbd3ce; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d2320; --text: #e8ece9; --muted: #a3aea7; --line: #434d47; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; }
+h1, h2, p, ol { margin: 0; padding: 0; }
+h1, h2 { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; line-height: 1.05; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .18em; }
+header { background: #ffb000; color: #14110c; padding: clamp(36px, 6vw, 88px) clamp(18px, 4vw, 56px); }
+h1 { font-size: clamp(2.2rem, 6vw, 5rem); max-width: 14em; }
+header p { margin-top: 18px; font-size: 1.1875rem; max-width: 36em; }
+main { padding: 0 clamp(18px, 4vw, 56px) 64px; max-width: 1480px; margin: auto; }
+ol { list-style: none; }
+li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 64px); align-items: center; padding: clamp(28px, 4vw, 56px) 0; border-bottom: 1px solid var(--line); }
+li img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+li p { margin-top: 14px; max-width: 34em; }
+.go { display: inline-block; font-weight: 700; margin-top: 18px; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+footer { padding: 0 clamp(18px, 4vw, 56px) 56px; max-width: 1480px; margin: auto; color: var(--muted); }
+@media (max-width: 760px) { li { grid-template-columns: minmax(0, 1fr); } li a:first-child { order: 2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exotic types and where to find them</h1>
+  <p>A guide to refinement types, pattern types, linear types and eleven relatives. It was made six times, and every version was kept. The newest is first.</p>
+</header>
+<main>
+<ol>
+  <li><a href="v6/" tabindex="-1" aria-hidden="true"><img src="thumbs/v6.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v6: back to the types</h2>
+    <p>Version 2 again, on one page, with the types and their samples and little else. The pictures now show what each type does, and every type links to real projects that use it.</p>
+    <a class="go" href="v6/">Open version 6</a></div></li>
+  <li><a href="v5/" tabindex="-1" aria-hidden="true"><img src="thumbs/v5.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v5: a story and a computer</h2>
+    <p>The night shift is one small program with six bugs. You choose the type that stops each of them, and one gets past Rust altogether. You can also edit all 59 examples and compile them, with 24 real compilers running inside the browser.</p>
+    <a class="go" href="v5/">Open version 5</a></div></li>
+  <li><a href="v4/" tabindex="-1" aria-hidden="true"><img src="thumbs/v4.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v4: finding your way</h2>
+    <p>The long scroll became a page for each type. You can search by what went wrong, follow a family tree to see how neighbours differ, and find further reading next to the type it's about.</p>
+    <a class="go" href="v4/">Open version 4</a></div></li>
+  <li><a href="v3/" tabindex="-1" aria-hidden="true"><img src="thumbs/v3.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v3: things to press</h2>
+    <p>Thirteen more pictures became small working models. You can use a linear variable twice, pop an empty vector or talk out of turn, and see what the type says about it.</p>
+    <a class="go" href="v3/">Open version 3</a></div></li>
+  <li><a href="v2/" tabindex="-1" aria-hidden="true"><img src="thumbs/v2.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v2: evidence</h2>
+    <p>One example per type became 59 in 17 languages, each with a broken and a fixed version and the compiler's real message. Anything that wasn't tested says so.</p>
+    <a class="go" href="v2/">Open version 2</a></div></li>
+  <li><a href="v1/" tabindex="-1" aria-hidden="true"><img src="thumbs/v1.webp" width="1080" height="675" alt=""></a><div>
+    <h2>v1: the guide</h2>
+    <p>Fourteen types, each drawn as an animal's coat on a 16 by 16 grid, with an example, a short explanation and the languages that have it.</p>
+    <a class="go" href="v1/">Open version 1</a></div></li>
+</ol>
+</main>
+<footer><p>To compile the examples in version 5, or to check all of them yourself, see <a href="README.md">README.md</a>.</p></footer>
+</body>
+</html>

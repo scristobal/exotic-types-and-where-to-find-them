@@ -1,0 +1,21 @@
+lang: Rust
+tool: rustc
+file: greet.rs
+--- broken
+fn greet(name: &str) -> Result<String, String> {
+    Ok(format!("hello, {name}"))
+}
+
+pub fn main() {
+    let «Ok(text)» = greet("okapi");
+    println!("{text}");
+}
+--- fixed
+fn greet(name: &str) -> Result<String, !> {
+    Ok(format!("hello, {name}"))
+}
+
+pub fn main() {
+    let Ok(text) = greet("okapi");
+    println!("{text}");
+}

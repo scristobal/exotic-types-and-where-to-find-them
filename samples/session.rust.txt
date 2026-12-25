@@ -1,0 +1,27 @@
+lang: Rust
+tool: rustc-par
+file: session.rs
+--- broken
+use par::Dual;
+use par::exchange::{Recv, Send};
+
+// Send an order, then hear the price.
+type Customer = Send<String, Recv<u32>>;
+type Kitchen = Dual<Customer>; // every step flipped
+
+async fn kitchen(line: Kitchen) {
+    let (order, line) = line.recv().await;
+    let price = line.«recv1»().await; // both listening
+}
+--- fixed
+use par::Dual;
+use par::exchange::{Recv, Send};
+
+// Send an order, then hear the price.
+type Customer = Send<String, Recv<u32>>;
+type Kitchen = Dual<Customer>; // every step flipped
+
+async fn kitchen(line: Kitchen) {
+    let (order, line) = line.recv().await;
+    line.send1(order.len() as u32);
+}

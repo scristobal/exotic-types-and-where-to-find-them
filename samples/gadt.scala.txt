@@ -1,0 +1,31 @@
+lang: Scala
+tool: scalac
+file: expr.scala
+--- broken
+enum Expr[A]:
+  case Num(n: Int) extends Expr[Int]
+  case Bool(b: Boolean) extends Expr[Boolean]
+  case Add(x: Expr[Int], y: Expr[Int]) extends Expr[Int]
+  case If(c: Expr[Boolean], t: Expr[A], e: Expr[A])
+
+def eval[A](e: Expr[A]): A = e match
+  case Expr.Num(n) => n
+  case Expr.Bool(b) => b
+  case Expr.Add(x, y) => eval(x) + eval(y)
+  case Expr.If(c, t, e) => if eval(c) then eval(t) else eval(e)
+
+val sum = Expr.Add(Expr.Num(1), «Expr.Bool(true)»)
+--- fixed
+enum Expr[A]:
+  case Num(n: Int) extends Expr[Int]
+  case Bool(b: Boolean) extends Expr[Boolean]
+  case Add(x: Expr[Int], y: Expr[Int]) extends Expr[Int]
+  case If(c: Expr[Boolean], t: Expr[A], e: Expr[A])
+
+def eval[A](e: Expr[A]): A = e match
+  case Expr.Num(n) => n
+  case Expr.Bool(b) => b
+  case Expr.Add(x, y) => eval(x) + eval(y)
+  case Expr.If(c, t, e) => if eval(c) then eval(t) else eval(e)
+
+val sum = Expr.Add(Expr.Num(1), Expr.Num(2))

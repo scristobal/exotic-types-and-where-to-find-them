@@ -1,0 +1,21 @@
+lang: Python
+tool: pyright
+file: spacing.py
+--- broken
+from typing import Literal
+
+Side = Literal["top", "right", "bottom", "left"]
+
+def margin(side: Side) -> str:
+    return f"margin-{side}"
+
+margin(«"up"»)
+--- fixed
+from typing import Literal
+
+Side = Literal["top", "right", "bottom", "left"]
+
+def margin(side: Side) -> str:
+    return f"margin-{side}"
+
+margin("top")

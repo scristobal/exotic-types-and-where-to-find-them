@@ -1,0 +1,19 @@
+lang: Futhark
+tool: futhark
+file: update.fut
+--- broken
+def set_first (xs: *[]i32) : *[]i32 =
+  xs with [0] = 99 -- overwrites, no copy
+
+def main (n: i64) =
+  let a = replicate n 0i32
+  let b = set_first a
+  in («a», b)
+--- fixed
+def set_first (xs: *[]i32) : *[]i32 =
+  xs with [0] = 99 -- overwrites, no copy
+
+def main (n: i64) =
+  let a = replicate n 0i32
+  let b = set_first (copy a)
+  in (a, b)

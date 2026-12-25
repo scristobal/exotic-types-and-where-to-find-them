@@ -1,0 +1,25 @@
+lang: Swift
+tool: swiftc
+file: mystery.swift
+--- broken
+protocol Animal { func speak() -> String }
+
+struct Okapi: Animal {
+  let stripes = 24
+  func speak() -> String { "hm" }
+}
+
+func mystery() -> any Animal { Okapi() }
+
+let answer = mystery().«stripes»
+--- fixed
+protocol Animal { func speak() -> String }
+
+struct Okapi: Animal {
+  let stripes = 24
+  func speak() -> String { "hm" }
+}
+
+func mystery() -> any Animal { Okapi() }
+
+let answer = mystery().speak()

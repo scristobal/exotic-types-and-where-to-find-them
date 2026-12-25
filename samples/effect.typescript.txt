@@ -1,0 +1,25 @@
+lang: TypeScript
+tool: tsc-effect
+file: keeper.ts
+--- broken
+import { Effect } from "effect";
+
+class NoTag { readonly _tag = "NoTag"; }
+
+const readTag: Effect.Effect<string, NoTag> =
+  Effect.fail(new NoTag());
+
+// Effect<string> promises that nothing can fail
+const «label»: Effect.Effect<string> = readTag;
+--- fixed
+import { Effect } from "effect";
+
+class NoTag { readonly _tag = "NoTag"; }
+
+const readTag: Effect.Effect<string, NoTag> =
+  Effect.fail(new NoTag());
+
+// Effect<string> promises that nothing can fail
+const label: Effect.Effect<string> =
+  Effect.catchTag(readTag, "NoTag", () =>
+    Effect.succeed("unlabelled"));

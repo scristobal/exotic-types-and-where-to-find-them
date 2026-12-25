@@ -1,0 +1,25 @@
+lang: F*
+tool: fstar
+file: Discount.fst
+--- broken
+module Discount
+
+type percent = n:int{0 <= n /\ n <= 100}
+
+let discount (price:nat) (off:percent) : int =
+  price - (price * off) / 100
+
+let checkout (price:nat) (typed:int) : int =
+  discount price «typed»
+--- fixed
+module Discount
+
+type percent = n:int{0 <= n /\ n <= 100}
+
+let discount (price:nat) (off:percent) : int =
+  price - (price * off) / 100
+
+let checkout (price:nat) (typed:int) : int =
+  if 0 <= typed && typed <= 100
+  then discount price typed
+  else price

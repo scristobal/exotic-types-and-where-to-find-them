@@ -1,0 +1,22 @@
+lang: OCaml
+tool: oxcaml
+file: update.ml
+--- broken
+type buffer = { mutable size : int }
+
+let free (b : buffer @ unique) = ignore b
+
+let use () =
+  let b = { size = 64 } in
+  free b;
+  «b».size
+--- fixed
+type buffer = { mutable size : int }
+
+let free (b : buffer @ unique) = ignore b
+
+let use () =
+  let b = { size = 64 } in
+  let n = b.size in
+  free b;
+  n

@@ -1,0 +1,19 @@
+lang: Idris 2
+tool: idris2
+file: Greet.idr
+--- broken
+greet : String -> Either Void String
+greet name = Right ("hello, " ++ name)
+
+text : String
+text = case greet "okapi" of
+  Right t => t
+  Left v  => «v»
+--- fixed
+greet : String -> Either Void String
+greet name = Right ("hello, " ++ name)
+
+text : String
+text = case greet "okapi" of
+  Right t => t
+  Left v  => absurd v

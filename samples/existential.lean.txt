@@ -1,0 +1,22 @@
+lang: Lean
+tool: lean
+file: Shelf.lean
+--- broken
+structure Showable where
+  {α : Type}
+  [inst : ToString α]
+  value : α
+
+def shelf : List Showable := [⟨7⟩, ⟨"seven"⟩]
+
+def takeOut (s : Showable) : Nat := «s.value»
+--- fixed
+structure Showable where
+  {α : Type}
+  [inst : ToString α]
+  value : α
+
+def shelf : List Showable := [⟨7⟩, ⟨"seven"⟩]
+
+def label (s : Showable) : String :=
+  s.inst.toString s.value

@@ -1,0 +1,21 @@
+lang: OCaml
+tool: ocaml
+file: greet.ml
+--- broken
+type never = |
+
+let greet name : (string, string) result =
+  Ok ("hello, " ^ name)
+
+let text =
+  «match greet "okapi" with
+  | Ok t -> t»
+--- fixed
+type never = |
+
+let greet name : (string, never) result =
+  Ok ("hello, " ^ name)
+
+let text =
+  match greet "okapi" with
+  | Ok t -> t

@@ -1,0 +1,21 @@
+lang: Idris 2
+tool: idris2
+file: Handle.idr
+--- broken
+data Handle = MkHandle
+data Closed = MkClosed
+
+close : (1 h : Handle) -> Closed
+close MkHandle = MkClosed
+
+finish : (1 h : Handle) -> Closed
+finish «h» = MkClosed
+--- fixed
+data Handle = MkHandle
+data Closed = MkClosed
+
+close : (1 h : Handle) -> Closed
+close MkHandle = MkClosed
+
+finish : (1 h : Handle) -> Closed
+finish h = close h

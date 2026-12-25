@@ -1,0 +1,21 @@
+lang: Idris 2
+tool: idris2
+file: Bag.idr
+--- broken
+data Showable : Type where
+  MkShowable : Show a => a -> Showable
+
+shelf : List Showable
+shelf = [MkShowable 7, MkShowable "seven"]
+
+takeOut : Showable -> Integer
+takeOut (MkShowable x) = «x»
+--- fixed
+data Showable : Type where
+  MkShowable : Show a => a -> Showable
+
+shelf : List Showable
+shelf = [MkShowable 7, MkShowable "seven"]
+
+label : Showable -> String
+label (MkShowable x) = show x

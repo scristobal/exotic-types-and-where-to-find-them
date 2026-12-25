@@ -1,0 +1,25 @@
+lang: Rust
+tool: flux
+file: refine.rs
+--- broken
+#[flux::sig(fn(price: u32, off: u32{off <= 100}) -> u32)]
+fn discount(price: u32, off: u32) -> u32 {
+    price - price / 100 * off
+}
+
+fn checkout(price: u32, typed: u32) -> u32 {
+    «discount(price, typed)»
+}
+--- fixed
+#[flux::sig(fn(price: u32, off: u32{off <= 100}) -> u32)]
+fn discount(price: u32, off: u32) -> u32 {
+    price - price / 100 * off
+}
+
+fn checkout(price: u32, typed: u32) -> u32 {
+    if typed <= 100 {
+        discount(price, typed)
+    } else {
+        price
+    }
+}

@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exotic types and where to find them</title>
+<meta name="description" content="A field guide to refinement types, pattern types, linear types and eleven other unusual types, with the compilers that support each one today.">
+<meta property="og:title" content="Exotic types and where to find them">
+<meta property="og:description" content="A field guide to fourteen unusual types and the compilers that support them today.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://scristobal.github.io/exotic-types-and-where-to-find-them/">
+<meta property="og:image" content="https://scristobal.github.io/exotic-types-and-where-to-find-them/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title next to a toy box with four holes: a circle, a square, a triangle and a snake.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://scristobal.github.io/exotic-types-and-where-to-find-them/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffb000'/%3E%3Cpath d='M2 4.5h6M6 8h8M2 11.5h7' stroke='%2314110c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="samples.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+<symbol id="p-refinement" viewBox="0 0 320 320"><path d="M178 0v84M290 0v84" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="150" y="80" width="186" height="58" rx="8" fill="#14110c"/><text class="d" x="235" y="118" font-size="24" text-anchor="middle" fill="#fff">max 100%</text><rect x="200" y="170" width="92" height="120" rx="8" fill="#fff"/><text class="d" x="246" y="240" font-size="27" text-anchor="middle" fill="#14110c">80%</text><rect x="22" y="77" width="104" height="213" rx="8" fill="#fff"/><text class="d" x="74" y="194" font-size="27" text-anchor="middle" fill="#14110c">142%</text><path d="M138 68l12-16M126 58l2-20M142 158l14 8" fill="none" stroke="#14110c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="290" width="320" height="30" rx="0" fill="#14110c"/></symbol>
+<symbol id="p-pattern" viewBox="0 0 320 320"><rect x="16" y="26" width="80" height="222" rx="12" fill="none" stroke="#14110c" stroke-width="7"/><rect x="16" y="26" width="80" height="222" rx="12" fill="#14110c"/><text class="d" x="56" y="62" font-size="24" text-anchor="middle" fill="#fff">255</text><text class="d" x="56" y="236" font-size="24" text-anchor="middle" fill="#fff">0</text><rect x="108" y="26" width="80" height="222" rx="12" fill="none" stroke="#14110c" stroke-width="7"/><rect x="117" y="199" width="62" height="40" rx="7" fill="#fff"/><text class="d" x="148" y="225" font-size="17" text-anchor="middle" fill="#14110c">None</text><rect x="224" y="26" width="80" height="222" rx="12" fill="none" stroke="#14110c" stroke-width="7"/><path d="M224 160h80v76a12 12 0 0 1-12 12h-56a12 12 0 0 1-12-12z" fill="#14110c"/><text class="d" x="264" y="190" font-size="24" text-anchor="middle" fill="#fff">100</text><text class="d" x="264" y="236" font-size="24" text-anchor="middle" fill="#fff">0</text><rect x="233" y="108" width="62" height="40" rx="7" fill="#fff"/><text class="d" x="264" y="134" font-size="17" text-anchor="middle" fill="#14110c">None</text><text class="d" x="102" y="292" font-size="25" text-anchor="middle" fill="#14110c">2 bytes</text><text class="d" x="264" y="292" font-size="25" text-anchor="middle" fill="#14110c">1 byte</text></symbol>
+<symbol id="p-literal" viewBox="0 0 320 320"><rect x="18" y="164" width="284" height="132" rx="16" fill="#14110c"/><text class="d" x="160" y="252" font-size="108" text-anchor="middle" fill="var(--g)">top</text><text class="d" x="160" y="112" font-size="108" text-anchor="middle" fill="#fff">top</text><path d="M36 66v54M22 106l14 15 14-15M284 66v54M270 106l14 15 14-15" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="p-never" viewBox="0 0 320 320"><path d="M62 236V140a98 98 0 0 1 196 0v96z" fill="rgb(255 255 255 / .55)"/><path d="M62 236V140a98 98 0 0 1 196 0v96" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="32" r="12" fill="#14110c"/><path d="M88 150a72 72 0 0 1 40-62" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="236" width="240" height="26" rx="6" fill="#14110c"/><rect x="62" y="262" width="196" height="58" rx="0" fill="#14110c"/><rect x="104" y="272" width="112" height="34" rx="4" fill="#fff"/><text class="d" x="160" y="296" font-size="22" text-anchor="middle" fill="#14110c">never</text></symbol>
+<symbol id="p-quotient" viewBox="0 0 320 320"><circle cx="160" cy="160" r="146" fill="#fff" stroke="#14110c" stroke-width="8"/><text class="d" x="202.0" y="94.3" font-size="19" text-anchor="middle" fill="#14110c">1</text><text class="d" x="232.7" y="125.0" font-size="19" text-anchor="middle" fill="#14110c">2</text><text class="d" x="232.7" y="209.0" font-size="19" text-anchor="middle" fill="#14110c">4</text><text class="d" x="202.0" y="239.7" font-size="19" text-anchor="middle" fill="#14110c">5</text><text class="d" x="160.0" y="251.0" font-size="19" text-anchor="middle" fill="#14110c">6</text><text class="d" x="118.0" y="239.7" font-size="19" text-anchor="middle" fill="#14110c">7</text><text class="d" x="87.3" y="209.0" font-size="19" text-anchor="middle" fill="#14110c">8</text><text class="d" x="76.0" y="167.0" font-size="19" text-anchor="middle" fill="#14110c">9</text><text class="d" x="87.3" y="125.0" font-size="19" text-anchor="middle" fill="#14110c">10</text><text class="d" x="118.0" y="94.3" font-size="19" text-anchor="middle" fill="#14110c">11</text><text class="d" x="160.0" y="83.0" font-size="19" text-anchor="middle" fill="#14110c">12</text><text class="d" x="220.5" y="62.2" font-size="19" text-anchor="middle" fill="#2b7558">13</text><text class="d" x="264.8" y="106.5" font-size="19" text-anchor="middle" fill="#2b7558">14</text><text class="d" x="264.8" y="227.5" font-size="19" text-anchor="middle" fill="#2b7558">16</text><text class="d" x="220.5" y="271.8" font-size="19" text-anchor="middle" fill="#2b7558">17</text><text class="d" x="160.0" y="288.0" font-size="19" text-anchor="middle" fill="#2b7558">18</text><text class="d" x="99.5" y="271.8" font-size="19" text-anchor="middle" fill="#2b7558">19</text><text class="d" x="55.2" y="227.5" font-size="19" text-anchor="middle" fill="#2b7558">20</text><text class="d" x="39.0" y="167.0" font-size="19" text-anchor="middle" fill="#2b7558">21</text><text class="d" x="55.2" y="106.5" font-size="19" text-anchor="middle" fill="#2b7558">22</text><text class="d" x="99.5" y="62.2" font-size="19" text-anchor="middle" fill="#2b7558">23</text><text class="d" x="160.0" y="46.0" font-size="19" text-anchor="middle" fill="#2b7558">24</text><path d="M160 160h48" fill="none" stroke="#14110c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 160V112" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="160" r="12" fill="#14110c"/><rect x="222" y="138" width="84" height="44" rx="22" fill="#14110c"/><text class="d" x="264" y="166" font-size="17" text-anchor="middle" fill="#fff">3 = 15</text></symbol>
+<symbol id="p-linear" viewBox="0 0 320 320"><path d="M28 22H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 32v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="74" font-size="38" text-anchor="middle" fill="var(--g)">0</text><g transform="translate(276 60) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#14110c" stroke="#fff" stroke-width="3"/><path d="M-9-9l18 18M9-9l-18 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M28 122H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 132v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="174" font-size="38" text-anchor="middle" fill="var(--g)">1</text><circle cx="126" cy="160" r="16" fill="var(--g)"/><g transform="translate(276 160) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#fff" stroke="#14110c" stroke-width="3"/><path d="M-11 1l8 9 14-19" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M28 222H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 232v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="274" font-size="38" text-anchor="middle" fill="var(--g)">2</text><circle cx="126" cy="260" r="16" fill="var(--g)"/><circle cx="182" cy="260" r="16" fill="var(--g)"/><g transform="translate(276 260) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#14110c" stroke="#fff" stroke-width="3"/><path d="M-9-9l18 18M9-9l-18 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+<symbol id="p-affine" viewBox="0 0 320 320"><path d="M28 22H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 32v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="74" font-size="38" text-anchor="middle" fill="var(--g)">0</text><g transform="translate(276 60) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#fff" stroke="#14110c" stroke-width="3"/><path d="M-11 1l8 9 14-19" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M28 122H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 132v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="174" font-size="38" text-anchor="middle" fill="var(--g)">1</text><circle cx="126" cy="160" r="16" fill="var(--g)"/><g transform="translate(276 160) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#fff" stroke="#14110c" stroke-width="3"/><path d="M-11 1l8 9 14-19" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M28 222H220a10 10 0 0 1 10 10v16a12 12 0 0 0 0 24v16a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10v-16a12 12 0 0 0 0-24v-16a10 10 0 0 1 10-10z" fill="var(--k)"/><path d="M90 232v56" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><text class="d" x="61" y="274" font-size="38" text-anchor="middle" fill="var(--g)">2</text><circle cx="126" cy="260" r="16" fill="var(--g)"/><circle cx="182" cy="260" r="16" fill="var(--g)"/><g transform="translate(276 260) scale(1.12)"><circle cx="0" cy="0" r="23.5" fill="#14110c" stroke="#fff" stroke-width="3"/><path d="M-9-9l18 18M9-9l-18 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+<symbol id="p-uniqueness" viewBox="0 0 320 320"><circle cx="80" cy="40" r="13" fill="var(--k)"/><path d="M60 80a20 22 0 0 1 40 0z" fill="var(--k)"/><path d="M80 90v34" fill="none" stroke="var(--k)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="34" y="161" font-size="17" text-anchor="middle" fill="var(--k)">99</text><rect x="58" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="78" y="161" font-size="20" text-anchor="middle" fill="var(--k)">0</text><rect x="102" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="122" y="161" font-size="20" text-anchor="middle" fill="var(--k)">0</text><g transform="translate(36 184) rotate(-28)"><path d="M0 0l-11 24v52h22V24z" fill="var(--k)" stroke="var(--k)" stroke-width="5" stroke-linejoin="round"/><path d="M0 0l-11 24h22z" fill="#fff"/><path d="M0 0l-4.6 10h9.2z" fill="var(--k)"/></g><g transform="translate(112 246) scale(1.1)"><circle cx="0" cy="0" r="23.5" fill="#fff" stroke="#14110c" stroke-width="3"/><path d="M-11 1l8 9 14-19" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="192" cy="40" r="13" fill="var(--k)"/><path d="M172 80a20 22 0 0 1 40 0z" fill="var(--k)"/><circle cx="240" cy="40" r="13" fill="var(--k)"/><path d="M220 80a20 22 0 0 1 40 0z" fill="var(--k)"/><circle cx="288" cy="40" r="13" fill="var(--k)"/><path d="M268 80a20 22 0 0 1 40 0z" fill="var(--k)"/><path d="M192 90l26 34M240 90v34M288 90l-26 34" fill="none" stroke="var(--k)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="174" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="194" y="161" font-size="20" text-anchor="middle" fill="var(--k)">0</text><rect x="218" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="238" y="161" font-size="20" text-anchor="middle" fill="var(--k)">0</text><rect x="262" y="132" width="40" height="44" rx="6" fill="#fff"/><text class="d" x="282" y="161" font-size="20" text-anchor="middle" fill="var(--k)">0</text><g transform="translate(196 184) rotate(-28)"><path d="M0 0l-11 24v52h22V24z" fill="var(--k)" stroke="var(--k)" stroke-width="5" stroke-linejoin="round"/><path d="M0 0l-11 24h22z" fill="#fff"/><path d="M0 0l-4.6 10h9.2z" fill="var(--k)"/></g><g transform="translate(272 246) scale(1.1)"><circle cx="0" cy="0" r="23.5" fill="#14110c" stroke="#fff" stroke-width="3"/><path d="M-9-9l18 18M9-9l-18 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M160 24v272" fill="none" stroke="var(--k)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 12"/></symbol>
+<symbol id="p-dependent" viewBox="0 0 320 320"><rect x="18" y="18" width="62" height="62" rx="10" fill="#fff"/><text class="d" x="49" y="62" font-size="36" text-anchor="middle" fill="#14110c">0</text><rect x="88" y="18" width="24" height="62" rx="10" fill="#14110c"/><rect x="18" y="91" width="62" height="62" rx="10" fill="#fff"/><text class="d" x="49" y="135" font-size="36" text-anchor="middle" fill="#14110c">1</text><rect x="88" y="91" width="80" height="62" rx="10" fill="#14110c"/><circle cx="125" cy="122" r="22" fill="var(--g)"/><circle cx="125" cy="122" r="22" fill="#fff"/><rect x="18" y="164" width="62" height="62" rx="10" fill="#fff"/><text class="d" x="49" y="208" font-size="36" text-anchor="middle" fill="#14110c">2</text><rect x="88" y="164" width="142" height="62" rx="10" fill="#14110c"/><circle cx="125" cy="195" r="22" fill="var(--g)"/><circle cx="125" cy="195" r="22" fill="#fff"/><circle cx="187" cy="195" r="22" fill="var(--g)"/><circle cx="187" cy="195" r="22" fill="#fff"/><rect x="18" y="237" width="62" height="62" rx="10" fill="#fff"/><text class="d" x="49" y="281" font-size="36" text-anchor="middle" fill="#14110c">3</text><rect x="88" y="237" width="204" height="62" rx="10" fill="#14110c"/><circle cx="125" cy="268" r="22" fill="var(--g)"/><circle cx="125" cy="268" r="22" fill="#fff"/><circle cx="187" cy="268" r="22" fill="var(--g)"/><circle cx="187" cy="268" r="22" fill="#fff"/><circle cx="249" cy="268" r="22" fill="var(--g)"/><circle cx="249" cy="268" r="22" fill="#fff"/></symbol>
+<symbol id="p-gadt" viewBox="0 0 320 320"><rect x="12" y="16" width="296" height="84" rx="42" fill="var(--k)"/><text class="d" x="72" y="68" font-size="28" text-anchor="middle" fill="#fff">Add</text><rect x="122" y="30" width="78" height="56" rx="28" fill="#fff"/><text class="d" x="161" y="69" font-size="30" text-anchor="middle" fill="var(--k)">1</text><rect x="212" y="30" width="78" height="56" rx="28" fill="#fff"/><text class="d" x="251" y="69" font-size="30" text-anchor="middle" fill="var(--k)">2</text><rect x="12" y="118" width="296" height="84" rx="42" fill="var(--k)"/><text class="d" x="72" y="170" font-size="28" text-anchor="middle" fill="#fff">Add</text><rect x="122" y="132" width="78" height="56" rx="28" fill="#fff"/><text class="d" x="161" y="171" font-size="30" text-anchor="middle" fill="var(--k)">1</text><rect x="212" y="132" width="78" height="56" rx="28" fill="rgb(0 0 0 / .38)"/><path d="M150 258l28-32h96l28 32-28 32h-96z" fill="#14110c" stroke="#14110c" stroke-width="6" stroke-linejoin="round"/><text class="d" x="226" y="268" font-size="28" text-anchor="middle" fill="#fff">True</text><g transform="translate(112 258) scale(1.05)"><circle cx="0" cy="0" r="23.5" fill="#14110c" stroke="#fff" stroke-width="3"/><path d="M-9-9l18 18M9-9l-18 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+<symbol id="p-phantom" viewBox="0 0 320 320"><path d="M80 84v36" fill="none" stroke="var(--k)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 10"/><rect x="20" y="32" width="120" height="52" rx="12" fill="none" stroke="var(--k)" stroke-width="5" stroke-dasharray="1 10.6" stroke-linecap="round"/><text class="d" x="80" y="66" font-size="24" text-anchor="middle" fill="var(--k)">user</text><rect x="16" y="124" width="128" height="150" rx="14" fill="var(--k)"/><text class="d" x="72" y="216" font-size="46" text-anchor="middle" fill="#fff">42</text><path d="M240 84v36" fill="none" stroke="var(--k)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 10"/><rect x="180" y="32" width="120" height="52" rx="12" fill="none" stroke="var(--k)" stroke-width="5" stroke-dasharray="1 10.6" stroke-linecap="round"/><text class="d" x="240" y="66" font-size="24" text-anchor="middle" fill="var(--k)">order</text><rect x="176" y="124" width="128" height="150" rx="14" fill="var(--k)"/><text class="d" x="248" y="216" font-size="46" text-anchor="middle" fill="#fff">42</text><circle cx="160" cy="199" r="25" fill="#fff"/><path d="M148 192h24M148 206h24M169 182l-18 34" fill="none" stroke="var(--k)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="p-existential" viewBox="0 0 320 320"><rect x="24" y="74" width="130" height="176" rx="10" fill="var(--k)"/><text class="d" x="89" y="162" font-size="78" text-anchor="middle" fill="#fff">?</text><rect x="41" y="190" width="96" height="42" rx="21" fill="#fff"/><text class="d" x="89" y="218" font-size="23" text-anchor="middle" fill="var(--k)">show</text><rect x="166" y="74" width="130" height="176" rx="10" fill="var(--k)"/><text class="d" x="231" y="162" font-size="78" text-anchor="middle" fill="#fff">?</text><rect x="183" y="190" width="96" height="42" rx="21" fill="#fff"/><text class="d" x="231" y="218" font-size="23" text-anchor="middle" fill="var(--k)">show</text><rect x="0" y="250" width="320" height="20" rx="0" fill="#14110c"/><path d="M44 270h26v32zM276 270h-26v32z" fill="#14110c"/></symbol>
+<symbol id="p-effect" viewBox="0 0 320 320"><rect x="74" y="24" width="172" height="74" rx="12" fill="#14110c"/><text class="d" x="160" y="70" font-size="28" text-anchor="middle" fill="#fff">total</text><path d="M14 61h40M42 48l14 13-14 13M264 61h40M292 48l14 13-14 13" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="74" y="222" width="172" height="74" rx="12" fill="#14110c"/><text class="d" x="160" y="268" font-size="16" text-anchor="middle" fill="#fff">throw loop print</text><path d="M14 259h40M42 246l14 13-14 13M264 259h40M292 246l14 13-14 13" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 136l-24 40h17l-8 32 30-42h-18l10-30z" fill="#fff" stroke="#14110c" stroke-width="5" stroke-linejoin="round"/><path d="M178 156a21 21 0 1 0 3 18" fill="none" stroke="#14110c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M187 140v22h-22z" fill="#14110c" stroke="#14110c" stroke-width="4" stroke-linejoin="round"/><rect x="206" y="140" width="46" height="66" rx="4" fill="#fff" stroke="#14110c" stroke-width="5"/><path d="M217 158h24M217 172h24M217 186h14" fill="none" stroke="#14110c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="p-session" viewBox="0 0 320 320"><path d="M20 24H136V78H228L262 112L228 146H136V174H86.5L40.5 220L86.5 266H136V296H20z" fill="#14110c" stroke="#14110c" stroke-width="10" stroke-linejoin="round"/><path d="M154 24H300V296H154V248H94L66 220L94 192H154V164H235.5L287.5 112L235.5 60H154z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><text class="d" x="78" y="52" font-size="17" text-anchor="middle" fill="#fff">customer</text><text class="d" x="228" y="44" font-size="17" text-anchor="middle" fill="#14110c">kitchen</text><text class="d" x="182" y="121" font-size="28" text-anchor="middle" fill="#fff">order</text><text class="d" x="152" y="230" font-size="28" text-anchor="middle" fill="#14110c">price</text></symbol>
+</svg>
+<a class="skip" href="#index">Skip to the index</a>
+
+<header class="hero" id="top">
+  <div>
+    <h1>Exotic types and where to find them</h1>
+    <p class="lede">A type is a set of values. Most languages hand you a few big sets and stop there. This is a guide to the stranger ones: types with conditions attached, types you must use exactly once, types with no values at all, and the compilers that support them today.</p>
+  </div>
+  <svg viewBox="0 0 620 356" role="img" aria-label="A toy box with four holes: a circle, a square, a triangle and a snake. The matching pieces are about to drop in."><circle cx="82" cy="74" r="38" fill="#fff"/><rect x="158" y="38" width="72" height="72" rx="6" fill="#fff"/><path d="M302 40l38 68h-76z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><g transform="translate(398 74)"><path d="M0 0c0-34 52-34 52 0s52 34 52 0 52-34 52 0" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 0h16M192 0l9-8M192 0l9 8" fill="none" stroke="#d3202f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="158" cy="-5" r="6" fill="#14110c"/></g><path d="M82 128v34M68 150l14 14 14-14M194 128v34M180 150l14 14 14-14M302 128v34M288 150l14 14 14-14M476 128v34M462 150l14 14 14-14" fill="none" stroke="#14110c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="184" width="588" height="156" rx="22" fill="#14110c"/><circle cx="82" cy="262" r="38" fill="var(--g)"/><rect x="158" y="226" width="72" height="72" rx="6" fill="var(--g)"/><path d="M302 228l38 68h-76z" fill="var(--g)" stroke="var(--g)" stroke-width="8" stroke-linejoin="round"/><g transform="translate(398 262)"><path d="M0 0c0-34 52-34 52 0s52 34 52 0 52-34 52 0" fill="none" stroke="var(--g)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</header>
+
+<nav class="bar" aria-label="Sections">
+  <a href="#index">Index</a>
+  <a href="#values">Which values?</a>
+  <a href="#uses">How many uses?</a>
+  <a href="#knowledge">What does it know?</a>
+  <a href="#behaviour">What happens?</a>
+  <a href="#map">Range map</a>
+  <label class="everywhere">Examples in <select id="everywhere"><option value="">the best fit</option></select></label>
+</nav>
+
+<main>
+
+<section class="index wrap" id="index">
+  <h2>Find it by the bug</h2>
+  <p class="intro">Each of these types exists to rule out one kind of mistake. Look for the mistake you recognise.</p>
+
+  <div class="tray">
+    <h3><a href="#values">Which values are allowed?</a></h3>
+    <ul>
+      <li><a href="#refinement" data-type="refinement"><svg aria-hidden="true"><use href="#p-refinement"/></svg><b>Refinement</b><span>A 142% discount got through.</span></a></li>
+      <li><a href="#pattern" data-type="pattern"><svg aria-hidden="true"><use href="#p-pattern"/></svg><b>Pattern</b><span>Wrapping it in Option doubled its size.</span></a></li>
+      <li><a href="#literal" data-type="literal"><svg aria-hidden="true"><use href="#p-literal"/></svg><b>Literal</b><span>Someone typed "margin-up".</span></a></li>
+      <li><a href="#never" data-type="never"><svg aria-hidden="true"><use href="#p-never"/></svg><b>Never</b><span>A new case was added and one switch missed it.</span></a></li>
+      <li><a href="#quotient" data-type="quotient"><svg aria-hidden="true"><use href="#p-quotient"/></svg><b>Quotient</b><span>Two equal values gave different answers.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#uses">How many times can you use it?</a></h3>
+    <ul>
+      <li><a href="#linear" data-type="linear"><svg aria-hidden="true"><use href="#p-linear"/></svg><b>Linear</b><span>A transaction was never committed or rolled back.</span></a></li>
+      <li><a href="#affine" data-type="affine"><svg aria-hidden="true"><use href="#p-affine"/></svg><b>Affine</b><span>The file was read after it was closed.</span></a></li>
+      <li><a href="#uniqueness" data-type="uniqueness"><svg aria-hidden="true"><use href="#p-uniqueness"/></svg><b>Uniqueness</b><span>A whole array was copied to change one element.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#knowledge">What does the type know?</a></h3>
+    <ul>
+      <li><a href="#dependent" data-type="dependent"><svg aria-hidden="true"><use href="#p-dependent"/></svg><b>Dependent</b><span>Something took the head of an empty list.</span></a></li>
+      <li><a href="#gadt" data-type="gadt"><svg aria-hidden="true"><use href="#p-gadt"/></svg><b>GADT</b><span>The interpreter is full of cases that can't happen.</span></a></li>
+      <li><a href="#phantom" data-type="phantom"><svg aria-hidden="true"><use href="#p-phantom"/></svg><b>Phantom</b><span>An order ID was passed as a user ID.</span></a></li>
+      <li><a href="#existential" data-type="existential"><svg aria-hidden="true"><use href="#p-existential"/></svg><b>Existential</b><span>Callers rely on a detail you wanted to change.</span></a></li>
+    </ul>
+  </div>
+  <div class="tray">
+    <h3><a href="#behaviour">What happens when it runs?</a></h3>
+    <ul>
+      <li><a href="#effect" data-type="effect"><svg aria-hidden="true"><use href="#p-effect"/></svg><b>Effect</b><span>A function that looked pure was printing.</span></a></li>
+      <li><a href="#session" data-type="session"><svg aria-hidden="true"><use href="#p-session"/></svg><b>Session</b><span>Client and server were each waiting for the other.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ VALUES ============================ -->
+<section class="group wrap" id="values">
+  <h2>Which values are allowed?</h2>
+  <p class="intro">Start with a type you know and change the set. You can remove some values, keep only a few, remove them all, or declare that some of them are the same.</p>
+</section>
+
+<article class="entry" id="refinement" data-type="refinement">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="A bar marked max 100%. A block marked 80% fits under it. A block marked 142% is too tall and hits it."><use href="#p-refinement"/></svg>
+    <div class="notes">
+      <h3>Refinement types</h3>
+      <p class="notation">{ v: T | p(v) }</p>
+      <p>An ordinary type plus a condition. You write the condition in the signature, and the compiler has to prove it at every call. It usually passes the question to an SMT solver such as Z3, so you don't write the proof yourself.</p>
+      <p>The checker also reads your control flow. Switch the example to <em>Fixed</em> and look at the <code>if</code>. Inside it, the checker knows that <code>typed &lt;= 100</code>, so the very same call is now accepted.</p>
+      <p>The catch is that the condition has to be something a solver can decide. Linear arithmetic is fine. Multiply two unknowns together and it may give up.</p>
+      <p>Freeman and Pfenning named the idea in 1991. Liquid types made it practical in 2008 by inferring most of the annotations.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="refinement"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Add-on"><b>Rust</b> Flux, a checker that runs on top of rustc <span class="status">(add-on)</span> <button type="button" class="show" data-show="refinement" data-lang="Rust">Example</button></li>
+          <li data-s="Add-on"><b>Haskell</b> Liquid Haskell, a GHC plugin <span class="status">(add-on)</span> <button type="button" class="show" data-show="refinement" data-lang="Haskell">Example</button></li>
+          <li data-s="Add-on"><b>Scala</b> the Iron library <span class="status">(add-on)</span> <button type="button" class="show" data-show="refinement" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>F*</b> used throughout the language <span class="status">(built in)</span> <button type="button" class="show" data-show="refinement" data-lang="F*">Example</button></li>
+          <li data-s="Built in"><b>Lean</b> <code>{ n : Nat // n ≤ 100 }</code>, but you supply the proof <span class="status">(built in)</span> <button type="button" class="show" data-show="refinement" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Dafny</b> subset types <span class="status">(built in)</span> <button type="button" class="show" data-show="refinement" data-lang="Dafny">Example</button></li>
+          <li data-s="Built in"><b>Ada</b> subtype predicates, checked at run time unless you prove them with SPARK <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/tock/tock/blob/fc8f73966caa8b8a3e642fe4808e62aa71baa01d/kernel/src/collections/ring_buffer.rs#L491-L501">Tock</a>, an operating system kernel in Rust. Flux proves that both ends of this ring buffer stay inside its slice.</li>
+          <li><a href="https://github.com/hacl-star/hacl-star/blob/f557259007db9933442dde10aa995c1b00bd3446/code/chacha20/Hacl.Impl.Chacha20.fst#L136-L147">HACL*</a>, cryptography in F*, used by Python's <code>hashlib</code>. Here the last block has to be shorter than 64 bytes.</li>
+          <li><a href="https://github.com/aws/aws-encryption-sdk-dafny/blob/cb99b5519f401d1ecbf7bed4d1b8146a550f58c2/AwsEncryptionSDK/dafny/AwsEncryptionSdk/src/Serialize/SerializableTypes.dfy#L16">AWS Encryption SDK</a>, in Dafny. A string type for text whose length fits in 16 bits.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#pattern">Pattern types</a>. Both cut a type down to fewer values. A refinement is checked by a solver. A pattern type only tells the compiler which bits never occur.</li>
+          <li><a href="#dependent">Dependent types</a>. With refinements, a solver looks for the proof. With dependent types you can state anything, but you may have to prove it yourself.</li>
+          <li><a href="#quotient">Quotient types</a>. Opposites. A refinement removes values. A quotient keeps them all and declares some of them equal.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://arxiv.org/abs/2010.07763">Refinement Types: A Tutorial</a>, Jhala and Vazou</li><li><a href="https://www.cs.cmu.edu/~fp/papers/pldi91.pdf">Refinement Types for ML</a>, the 1991 paper</li><li><a href="https://flux-rs.github.io/flux/">The Flux book</a></li><li><a href="https://ucsd-progsys.github.io/liquidhaskell/">Liquid Haskell</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="pattern" data-type="pattern">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Three jars, each one byte. The first is full, from 0 to 255, so None needs a second jar. The third is only filled from 0 to 100, and None fits in the space that's left."><use href="#p-pattern"/></svg>
+    <div class="notes">
+      <h3>Pattern types</h3>
+      <p class="notation">T is pat</p>
+      <p>A base type restricted by a pattern, like the ones in a <code>match</code> arm. This is deliberately a much weaker idea than a refinement. There's no solver. The compiler only needs to know which bit patterns can never occur.</p>
+      <p>It uses them for layout. A <code>Percent</code> is never 101 to 255, so <code>Option&lt;Percent&gt;</code> can store <code>None</code> in one of those spare values and still fit in one byte.</p>
+      <p>You may already depend on them. In nightly's standard library, <code>NonNull&lt;T&gt;</code> wraps <code>pattern_type!(*const T is !null)</code>, and <code>Box</code> wraps <code>NonNull</code>. That's how <code>Option&lt;Box&lt;T&gt;&gt;</code> stays the size of one pointer.</p>
+      <p><strong>How to tell it from a refinement:</strong> compare the two <code>if</code>s. Above, Flux learned from <code>typed &lt;= 100</code>. Here rustc doesn't learn from <code>x &lt;= 100</code>, so <code>x</code> is still a plain <code>u8</code>. The standard library has no safe conversion yet either.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="pattern"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Opt-in"><b>Rust</b> nightly only, behind <code>pattern_types</code> (<a href="https://github.com/rust-lang/rust/issues/123646">#123646</a>) <span class="status">(opt-in)</span> <button type="button" class="show" data-show="pattern" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>Ada</b> an older relative: <code>range 0 .. 100</code>. Usually checked at run time, but GNAT warns about constants like this one <span class="status">(built in)</span> <button type="button" class="show" data-show="pattern" data-lang="Ada">Example</button></li>
+          <li data-s="Built in"><b>Pascal</b> subrange types, the same idea <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/rust-lang/rust/blob/97295bf56883f5f56efdd9bedc613510ef349a2b/library/core/src/num/niche_types.rs#L98">Rust's <code>Duration</code></a> keeps its nanoseconds in a <code>u32 is 0..=999_999_999</code>.</li>
+          <li><a href="https://github.com/rust-lang/rust/blob/97295bf56883f5f56efdd9bedc613510ef349a2b/library/core/src/ptr/non_null.rs#L79">Rust's <code>NonNull</code></a> is a pointer that <code>is !null</code>.</li>
+          <li><a href="https://github.com/gcc-mirror/gcc/blob/7c682eb0562d2a1ac21dc78f4256614826908679/gcc/ada/libgnat/a-calend.ads#L48-L50">GNAT's calendar</a>, in Ada. A year is <code>range 1901 .. 2399</code> and a month is <code>range 1 .. 12</code>.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#refinement">Refinement types</a>. Both cut a type down to fewer values. A refinement is checked by a solver. A pattern type only tells the compiler which bits never occur.</li>
+          <li><a href="#literal">Literal types</a>. A pattern can allow a range of values. A literal type allows exactly one.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://doc.rust-lang.org/nightly/std/pat/index.html"><code>std::pat</code></a>, where they live in Rust</li><li><a href="https://github.com/rust-lang/rust/issues/123646">The tracking issue</a>, for their current state</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="literal" data-type="literal">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="The word top, about to drop into a hole that has exactly its shape."><use href="#p-literal"/></svg>
+    <div class="notes">
+      <h3>Literal types</h3>
+      <p class="notation">"top"</p>
+      <p>A type with exactly one value. <code>"top"</code> is the type whose only member is the string <code>"top"</code>. Join several with <code>|</code> and you have an enum made of plain strings.</p>
+      <p>TypeScript goes further with template literal types, which build new strings by multiplying the options together. They can also take strings apart, which is how some routers work out that <code>"/zoo/:id"</code> needs an <code>id</code>.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="literal"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>TypeScript</b> literals, unions and templates <span class="status">(built in)</span> <button type="button" class="show" data-show="literal" data-lang="TypeScript">Example</button></li>
+          <li data-s="Built in"><b>Scala</b> <code>val side: "top" = "top"</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="literal" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>Python</b> <code>Literal["top"]</code>, enforced by type checkers and not at run time <span class="status">(built in)</span> <button type="button" class="show" data-show="literal" data-lang="Python">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/honojs/hono/blob/4e045df87f25992af6ec0be559f1e372ca10a382/src/types.ts#L2702-L2712">Hono</a>, a web framework in TypeScript. It reads the parameter names out of a route like <code>"/zoo/:id"</code>.</li>
+          <li><a href="https://github.com/DefinitelyTyped/DefinitelyTyped/blob/21f1da147ae863aae0cf6b687cdacd77182d0ac5/types/express-serve-static-core/index.d.ts#L103-L122">Express</a> does the same in its type definitions.</li>
+          <li><a href="https://github.com/python/typeshed/blob/a7234485ec711600bc52b95df15e2882b7025a2b/stdlib/_typeshed/__init__.pyi#L235-L271">typeshed</a>, Python's standard types. It spells out every text mode that <code>open()</code> accepts.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#pattern">Pattern types</a>. A pattern can allow a range of values. A literal type allows exactly one.</li>
+          <li><a href="#never">The never type</a>. One value and no values. Take every case out of a union of literals and never is what's left.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html">Template literal types</a>, TypeScript handbook</li><li><a href="https://docs.python.org/3/library/typing.html"><code>typing</code></a>, Python documentation</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="never" data-type="never">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="A glass display case with nothing in it."><use href="#p-never"/></svg>
+    <div class="notes">
+      <h3>The never type</h3>
+      <p class="notation">!</p>
+      <p>The empty set. A function that returns never doesn't return: it loops forever, panics or exits. And because no value of this type can exist, the compiler can skip any code that would need one.</p>
+      <p>So <code>Result&lt;String, !&gt;</code> is a result that can't fail, and you can unpack it without handling the error. After about a decade as an unstable feature, this works on stable Rust as of 1.100, released in November 2026.</p>
+      <p>In TypeScript, never is what's left once you've handled every case. Assign the leftovers to it and the compiler tells you what you forgot.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="never"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Rust</b> <code>!</code>, in any position since 1.100 <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>TypeScript</b> <code>never</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="TypeScript">Example</button></li>
+          <li data-s="Built in"><b>Swift</b> <code>Never</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Swift">Example</button></li>
+          <li data-s="Built in"><b>Scala</b> <code>Nothing</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>Haskell</b> <code>Void</code>, from <code>Data.Void</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Haskell">Example</button></li>
+          <li data-s="Built in"><b>OCaml</b> <code>type t = |</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="OCaml">Example</button></li>
+          <li data-s="Built in"><b>Lean</b> <code>Empty</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Idris 2</b> <code>Void</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="never" data-lang="Idris 2">Example</button></li>
+          <li data-s="Built in"><b>Kotlin, Python, PHP</b> <code>Nothing</code>, <code>Never</code>, <code>never</code> <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/microsoft/vscode/blob/f5b2b95fc58245ca7c5f0b3f99eca15ae33e18fe/src/vs/base/common/assert.ts#L28-L30">VS Code</a> has an <code>assertNever</code> to call when every case has been handled.</li>
+          <li><a href="https://github.com/rust-lang/rust/blob/97295bf56883f5f56efdd9bedc613510ef349a2b/library/std/src/process.rs#L2612-L2615">Rust's <code>process::exit</code></a> returns <code>!</code>, because the program is over.</li>
+          <li><a href="https://github.com/swiftlang/swift/blob/6228f6664b2322eb531f7f50b416650618600585/stdlib/public/Concurrency/Task.swift#L280-L298">Swift's <code>Task</code></a> needs no <code>try</code> to read its value when its failure type is <code>Never</code>.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#literal">Literal types</a>. One value and no values. Take every case out of a union of literals and never is what's left.</li>
+          <li><a href="#gadt">GADTs</a>. When a GADT rules a constructor out, that case is as impossible as a value of never.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/">Announcing Rust 1.100</a></li><li><a href="https://goals.rust-lang.org/2026/stabilize-never-type.html">The plan to make never stable</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="quotient" data-type="quotient">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="A clock with 1 to 12 on the inside and 13 to 24 on the outside. The hand points at 3 and 15, which are the same place."><use href="#p-quotient"/></svg>
+    <div class="notes">
+      <h3>Quotient types</h3>
+      <p class="notation">T / ~</p>
+      <p>The opposite of a refinement. Nothing is removed. Instead you declare that some values are the same. On a clock face, 3 and 15 are the same hour.</p>
+      <p>From then on, every function out of the type has to give equal answers for equal inputs, and you have to prove that it does. This <code>angle</code> forgets to wrap around, so 3 and 15 would point in different directions, and Lean asks for a proof that can't exist.</p>
+      <p>Fractions fit this shape (1/2 is 2/4), and so do sets, if you see them as lists where order and repeats don't count.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="quotient"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Lean</b> <code>Quot</code> is part of the core logic <span class="status">(built in)</span> <button type="button" class="show" data-show="quotient" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Isabelle/HOL</b> <code>quotient_type</code> <span class="status">(built in)</span></li>
+          <li data-s="Opt-in"><b>Agda</b> in cubical mode, as higher inductive types <span class="status">(opt-in)</span> <button type="button" class="show" data-show="quotient" data-lang="Agda">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/leanprover-community/mathlib4/blob/14f472b8ca354627facb3b17829f7e8cc223205c/Mathlib/Data/Multiset/Defs.lean#L67-L68">mathlib's <code>Multiset</code></a> is a list whose order doesn't count.</li>
+          <li><a href="https://github.com/leanprover-community/mathlib4/blob/14f472b8ca354627facb3b17829f7e8cc223205c/Mathlib/Data/Sym/Sym2.lean#L103">mathlib's <code>Sym2</code></a> is a pair whose order doesn't count. Graphs use it for their edges.</li>
+          <li><a href="https://github.com/agda/cubical/blob/374ed7622f9f22181c4dd7e4baa3cd0396d5c83e/Cubical/Data/Rationals/Base.agda#L26-L33">Cubical Agda's fractions</a> are pairs of numbers, with 1/2 and 2/4 made equal.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#refinement">Refinement types</a>. Opposites. A refinement removes values. A quotient keeps them all and declares some of them equal.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://lean-lang.org/theorem_proving_in_lean4/Axioms-and-Computation/">Axioms and Computation</a>, quotients in Lean</li><li><a href="https://agda.readthedocs.io/en/latest/language/cubical.html">Cubical Agda</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ USES ============================ -->
+<section class="group wrap" id="uses">
+  <h2>How many times can you use it?</h2>
+  <div class="two">
+    <div>
+      <p class="intro">Are linear types related to refinement types? They're neighbours, but they answer different questions. A refinement limits <em>which values</em> you can have. A linear type doesn't care about the value, and limits <em>how many times</em> you use it.</p>
+      <p>They work well together. Flux can track a refinement through a mutation because Rust's ownership rules guarantee that nobody else holds a writable alias to the same data.</p>
+      <p>The family is known as <em>substructural</em> types. Ordinary variables can be ignored or used again as you like. Each member takes away one or both of those freedoms.</p>
+    </div>
+    <table class="uses">
+      <caption>What the compiler says if you use a variable…</caption>
+      <thead><tr><th scope="col">Discipline</th><th scope="col">never</th><th scope="col">once</th><th scope="col">twice</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ordinary</th><td>fine</td><td>fine</td><td>fine</td></tr>
+        <tr><th scope="row">Affine</th><td>fine</td><td>fine</td><td class="no">error</td></tr>
+        <tr><th scope="row">Relevant</th><td class="no">error</td><td>fine</td><td>fine</td></tr>
+        <tr><th scope="row">Linear</th><td class="no">error</td><td>fine</td><td class="no">error</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<article class="entry" id="linear" data-type="linear">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Three tickets. Not punched: wrong. Punched once: right. Punched twice: wrong."><use href="#p-linear"/></svg>
+    <div class="notes">
+      <h3>Linear types</h3>
+      <p class="notation">A ⊸ B</p>
+      <p>Must be used exactly once. That suits anything with an obligation attached: a file to close, a transaction to commit or roll back, memory to free. Forget it and you get an error. Do it twice and you get an error.</p>
+      <p>Haskell puts the rule on the function arrow. <code>Handle %1 -&gt; Closed</code> promises that if the result is consumed once, the handle is consumed once too. GHC is strict about this: even matching the handle's contents with <code>_</code> counts as dropping them.</p>
+      <p>The idea comes from Girard's linear logic (1987). Wadler brought it to programmers in 1990 with a paper called <cite>Linear types can change the world!</cite></p>
+      <p>Rust isn't on this list. Its types are affine, so you can always walk away from a value. A nightly-only <a href="https://github.com/rust-lang/rust/issues/165370"><code>Forget</code> trait</a> is an early step towards types you can't silently leak.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="linear"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Opt-in"><b>Haskell</b> the <code>LinearTypes</code> extension, since GHC 9.0 <span class="status">(opt-in)</span> <button type="button" class="show" data-show="linear" data-lang="Haskell">Example</button></li>
+          <li data-s="Built in"><b>Idris 2</b> mark an argument with quantity <code>1</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="linear" data-lang="Idris 2">Example</button></li>
+          <li data-s="Built in"><b>Austral</b> designed around them <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>Mojo</b> as “explicitly destroyed” types <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>Move</b> any struct without the <code>drop</code> ability <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/MystenLabs/sui/blob/d2d28392eed1deddadf4a2c8c756b0ac5558ff51/examples/move/flash_lender/sources/example.move#L21-L34">A flash loan on Sui</a>, in Move. It comes with a receipt you can't store or throw away. Paying back is the only way to get rid of it.</li>
+          <li><a href="https://github.com/tweag/linear-base/blob/bb5182a76c84eedcf78536c9ce24cb900882b2f3/src/System/IO/Resource/Linear/Internal.hs#L133-L150">linear-base</a>, in Haskell. File handles that have to be closed.</li>
+          <li><a href="https://github.com/austral/austral/blob/0962d2a8a5d77f7daacd7f696819520733f4897d/standard/src/Box.aui#L11-L30">Austral's <code>Box</code></a> is memory that has to be freed, once.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#affine">Affine types</a>. Both forbid using a value twice. Only linear types also forbid forgetting it.</li>
+          <li><a href="#uniqueness">Uniqueness types</a>. Linear promises that you'll use it once from now on. Unique promises that nobody else is holding on to it.</li>
+          <li><a href="#session">Session types</a>. Each step of a session may be used once. With linear types you also can't walk out halfway.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://homepages.inf.ed.ac.uk/wadler/topics/linear-logic.html">Papers on linear logic</a>, Philip Wadler</li><li><a href="https://arxiv.org/abs/1710.09756">Linear Haskell</a>, Bernardy and others</li><li><a href="https://goals.rust-lang.org/2026/move-trait.html">Guaranteed destructors</a>, a Rust project goal</li><li><a href="https://austral-lang.org/">Austral</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="affine" data-type="affine">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Three tickets. Not punched: right. Punched once: right. Punched twice: wrong."><use href="#p-affine"/></svg>
+    <div class="notes">
+      <h3>Affine types</h3>
+      <p class="notation">at most once</p>
+      <p>You can drop it, but you can't use it twice. If you've written Rust, you've used these every day: moving a value is its one use.</p>
+      <p>This rules out use-after-close and double free. It doesn't make you finish anything, though. Rust runs destructors for values you drop, but <code>mem::forget</code> is safe to call, so a destructor isn't guaranteed to run.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="affine"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Rust</b> every type that isn't <code>Copy</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="affine" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>Swift</b> <code>~Copyable</code> types, since 5.9 <span class="status">(built in)</span> <button type="button" class="show" data-show="affine" data-lang="Swift">Example</button></li>
+          <li data-s="Opt-in"><b>OCaml</b> the <code>once</code> mode in OxCaml, Jane Street's fork <span class="status">(opt-in)</span> <button type="button" class="show" data-show="affine" data-lang="OCaml">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/rust-lang/rust/blob/97295bf56883f5f56efdd9bedc613510ef349a2b/library/std/src/thread/join_handle.rs#L149-L151">Rust's <code>JoinHandle</code></a> is used up by <code>join(self)</code>, so you can only wait for a thread once.</li>
+          <li><a href="https://github.com/tokio-rs/tokio/blob/1aa0232aa3d476e65c2de473a59912fdce2a6b83/tokio/src/sync/oneshot.rs#L634">Tokio's <code>oneshot</code></a> is a channel for a single message. Sending it uses up the sender.</li>
+          <li><a href="https://github.com/swiftlang/swift/blob/6228f6664b2322eb531f7f50b416650618600585/stdlib/public/Synchronization/Mutex/Mutex.swift#L38">Swift's <code>Mutex</code></a> is <code>~Copyable</code>. A copied lock would protect nothing.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#phantom">Phantom types and typestate</a>. A state label is only safe if the old value is gone. Moving it, as affine types do, is what makes typestate work.</li>
+          <li><a href="#linear">Linear types</a>. Both forbid using a value twice. Only linear types also forbid forgetting it.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">What is ownership?</a>, the Rust book</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="uniqueness" data-type="uniqueness">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="One person holds a list, and a pencil changes it in place. Three people hold another list, and the pencil isn't allowed."><use href="#p-uniqueness"/></svg>
+    <div class="notes">
+      <h3>Uniqueness types</h3>
+      <p class="notation">*T</p>
+      <p>Easy to mistake for linear types, but they look the other way in time. Linear is a promise about the future: I will use this once. Unique is a fact about the past: nobody else has a reference to this.</p>
+      <p>That fact lets a pure language update memory in place. If you hold the only reference to an array, nobody can tell whether you copied it or overwrote it. Futhark, a language for GPUs, relies on this to keep array code both pure and fast.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="uniqueness"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Opt-in"><b>OCaml</b> the <code>unique</code> mode in OxCaml <span class="status">(opt-in)</span> <button type="button" class="show" data-show="uniqueness" data-lang="OCaml">Example</button></li>
+          <li data-s="Built in"><b>Futhark</b> written <code>*[]i32</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="uniqueness" data-lang="Futhark">Example</button></li>
+          <li data-s="Built in"><b>Clean</b> even I/O works by passing around a unique <code>*World</code> <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>Mercury</b> the <code>di</code> and <code>uo</code> modes <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/Mercury-Language/mercury/blob/895ec085b08be61b5d3b0798cb1aaa942e10671f/library/io.m#L754-L756">Mercury's <code>io</code></a> takes the state of the world in (<code>di</code>) and hands a new one back (<code>uo</code>), every time you print.</li>
+          <li><a href="https://github.com/diku-dk/sorts/blob/939226ed357acefd624a691dfdde8388e97e2039/lib/github.com/diku-dk/sorts/insertion_sort.fut#L4-L10">Futhark's sorting library</a> swaps two elements in place, in a language with no side effects.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#linear">Linear types</a>. Linear promises that you'll use it once from now on. Unique promises that nobody else is holding on to it.</li>
+          <li><a href="#effect">Effect types</a>. Two ways to do I/O in a pure language. Clean passes a unique World around. Koka writes the effect in the type.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://blog.janestreet.com/oxidizing-ocaml-ownership/">Oxidizing OCaml: ownership</a>, Jane Street</li><li><a href="https://futhark.readthedocs.io/en/latest/language-reference.html">Futhark language reference</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ KNOWLEDGE ============================ -->
+<section class="group wrap" id="knowledge">
+  <h2>What does the type know?</h2>
+  <p class="intro">These types carry facts for the compiler: a length, a state, which case you're in. Much of that is gone by the time the program runs. The last one does the reverse and hides a fact on purpose.</p>
+</section>
+
+<article class="entry" id="dependent" data-type="dependent">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Four trays labelled 0, 1, 2 and 3. Each holds exactly as many balls as its label says."><use href="#p-dependent"/></svg>
+    <div class="notes">
+      <h3>Dependent types</h3>
+      <p class="notation">(n : Nat) → Vec α n</p>
+      <p>A type that mentions a value. <code>Vec α 3</code> is a list of exactly three things, and that 3 can be any expression, including one computed from an argument.</p>
+      <p><code>head</code> asks for a <code>Vec α (n + 1)</code>. An empty vector has length 0, and 0 is never <code>n + 1</code>, so there's no empty case to handle and no exception to throw. In the same way, <code>zip</code> can insist on two vectors of equal length.</p>
+      <p>If types can mention any value, they can also state theorems. That's why these languages double as proof assistants. It's also the cost: with a refinement type the solver finds the proof, and here some of that work is yours.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="dependent"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Lean</b> the easiest place to start today <span class="status">(built in)</span> <button type="button" class="show" data-show="dependent" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Idris 2</b> built for programming first, proofs second <span class="status">(built in)</span> <button type="button" class="show" data-show="dependent" data-lang="Idris 2">Example</button></li>
+          <li data-s="Built in"><b>F*</b> combined with refinements and a solver <span class="status">(built in)</span> <button type="button" class="show" data-show="dependent" data-lang="F*">Example</button></li>
+          <li data-s="Built in"><b>Agda</b> with a taste for Unicode <span class="status">(built in)</span> <button type="button" class="show" data-show="dependent" data-lang="Agda">Example</button></li>
+          <li data-s="Built in"><b>Rocq</b> the new name for Coq <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/leanprover/lean4/blob/33d75f63a2f8574414ef1960563242930c45438f/src/Init/Data/BitVec/Basic.lean#L679-L680">Lean's <code>BitVec</code></a> joins <code>n</code> bits and <code>m</code> bits into exactly <code>n+m</code>.</li>
+          <li><a href="https://github.com/leanprover-community/mathlib4/blob/14f472b8ca354627facb3b17829f7e8cc223205c/Mathlib/Data/Matrix/Mul.lean#L317-L319">mathlib's matrices</a> only multiply if the inner sizes agree.</li>
+          <li><a href="https://github.com/idris-lang/Idris2/blob/61c3726f6e1f5dad89c1a6bf9b9bb73a8e886a94/libs/contrib/Data/Vect/Sort.idr#L28-L30">Idris 2's <code>sort</code></a> says in its type that the result is as long as the original.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#refinement">Refinement types</a>. With refinements, a solver looks for the proof. With dependent types you can state anything, but you may have to prove it yourself.</li>
+          <li><a href="#gadt">GADTs</a>. A GADT's type depends on which constructor you used. A dependent type can depend on any value.</li>
+          <li><a href="#existential">Existential types</a>. “Some type, and a value of it” is a pair. Dependent types can write that pair down directly.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a></li><li><a href="https://idris2.readthedocs.io/en/latest/tutorial/multiplicities.html">Multiplicities in Idris 2</a>, where linear meets dependent</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="gadt" data-type="gadt">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="A block called Add with two round slots, filled with 1 and 2. In a second one the last slot is empty, and the block marked True has points, so it doesn't fit."><use href="#p-gadt"/></svg>
+    <div class="notes">
+      <h3>GADTs</h3>
+      <p class="notation">Con :: … → T Int</p>
+      <p>Generalized algebraic data types. In a normal generic enum, every case builds the same <code>Expr a</code>. In a GADT, each case says which <code>a</code> it builds.</p>
+      <p>It works in reverse too. When <code>eval</code> matches on <code>Num</code>, the compiler learns that <code>a</code> is <code>Int</code>, so returning a plain number is fine. There are no runtime tags to check and no “expected a number” branch, because adding a boolean can't be written in the first place.</p>
+      <p>Think of it as a small, practical piece of dependent typing. The type depends on which constructor you used, but not on arbitrary values.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="gadt"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Haskell</b> recent GHCs accept them with no extension <span class="status">(built in)</span> <button type="button" class="show" data-show="gadt" data-lang="Haskell">Example</button></li>
+          <li data-s="Built in"><b>OCaml</b> since 4.00 <span class="status">(built in)</span> <button type="button" class="show" data-show="gadt" data-lang="OCaml">Example</button></li>
+          <li data-s="Built in"><b>Scala</b> Scala 3 enums whose cases extend <code>Expr[Int]</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="gadt" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>Lean</b> as inductive families, like <code>Vec</code> above <span class="status">(built in)</span> <button type="button" class="show" data-show="gadt" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Idris 2</b> the same <span class="status">(built in)</span> <button type="button" class="show" data-show="gadt" data-lang="Idris 2">Example</button></li>
+          <li data-s="Built in"><b>F*</b> the same <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/ocaml/ocaml/blob/5717bece7a994ab54786241a8ee871d0ce8a0330/stdlib/camlinternalFormatBasics.ml#L366-L375">OCaml's <code>printf</code></a> builds its type from the format string, so <code>%c</code> asks for a <code>char</code>.</li>
+          <li><a href="https://github.com/facebook/Haxl/blob/b33c1c1f132fa1d704cc0f7b6233f9c86bb50afe/example/facebook/FB/DataSource.hs#L39-L43">Haxl</a>, Facebook's data fetcher in Haskell. Each request says what it returns, so <code>GetUser</code> gives a <code>User</code>.</li>
+          <li><a href="https://github.com/ghc/ghc/blob/c4b964063d525bebdbaac1776cb7f3433d3b9c58/compiler/GHC/Cmm/Node.hs#L50-L53">GHC's code generator</a> knows which instructions can start a block and which can only sit in the middle.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#never">The never type</a>. When a GADT rules a constructor out, that case is as impossible as a value of never.</li>
+          <li><a href="#dependent">Dependent types</a>. A GADT's type depends on which constructor you used. A dependent type can depend on any value.</li>
+          <li><a href="#phantom">Phantom types and typestate</a>. Both label a type with extra information. A phantom label is only a promise. A GADT's label can be learned back by matching.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/gadt.html">GADTs in the GHC user guide</a></li><li><a href="https://ocaml.org/manual/5.4/gadts-tutorial.html">GADTs in the OCaml manual</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="phantom" data-type="phantom">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Two identical cards that both say 42. One has a dotted label, user, and the other a dotted label, order. They don't count as equal."><use href="#p-phantom"/></svg>
+    <div class="notes">
+      <h3>Phantom types and typestate</h3>
+      <p class="notation">Door&lt;Open&gt;</p>
+      <p>A type parameter that no field uses. <code>Door&lt;Open&gt;</code> and <code>Door&lt;Closed&gt;</code> have the same bytes, which here means none at all, but the compiler won't let you mix them up.</p>
+      <p>Use the label for identity and you get IDs that can't be swapped by accident. Use it for state and you get <em>typestate</em>: <code>open</code> only exists on closed doors, so opening one twice doesn't compile. It pairs well with affine types, since moving the old door stops you holding on to a stale one.</p>
+      <p>This is the easiest type here to start using. You can do it in most languages with generics.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="phantom"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Rust</b> <code>PhantomData</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>TypeScript</b> as “branded” types: <code>string &amp; { __brand: "UserId" }</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="TypeScript">Example</button></li>
+          <li data-s="Built in"><b>Haskell</b> <code>newtype Id a = Id Int</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="Haskell">Example</button></li>
+          <li data-s="Built in"><b>OCaml</b> abstract types with an unused parameter <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="OCaml">Example</button></li>
+          <li data-s="Built in"><b>Scala</b> often as opaque types <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>Swift</b> any generic struct with an unused parameter <span class="status">(built in)</span> <button type="button" class="show" data-show="phantom" data-lang="Swift">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/rustls/rustls/blob/e3b09eeb8ad93913901d20fca08884685a5b364f/rustls/src/builder.rs#L127-L132">rustls</a>, a TLS library in Rust. The type of its config builder says which step comes next.</li>
+          <li><a href="https://github.com/stm32-rs/stm32f4xx-hal/blob/0eb673dd2fc657a052e824f2693dcbd4e1a1b83d/src/gpio.rs#L259-L261">stm32f4xx-hal</a>, Rust for microcontrollers. A pin's mode is part of its type, and only output pins have <code>set_high</code>.</li>
+          <li><a href="https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/src/compiler/types.ts#L23">The TypeScript compiler</a> brands its paths, so an ordinary <code>string</code> isn't accepted as one.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#gadt">GADTs</a>. Both label a type with extra information. A phantom label is only a promise. A GADT's label can be learned back by matching.</li>
+          <li><a href="#affine">Affine types</a>. A state label is only safe if the old value is gone. Moving it, as affine types do, is what makes typestate work.</li>
+          <li><a href="#session">Session types</a>. A session is typestate for a conversation: the channel's type says which message comes next.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://cliffle.com/blog/rust-typestate/">The Typestate Pattern in Rust</a>, Cliff Biffle</li><li><a href="https://wiki.haskell.org/Phantom_type">Phantom type</a>, Haskell wiki</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="existential" data-type="existential">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Two closed boxes on a shelf. You can't see what's inside, and each has one button: show."><use href="#p-existential"/></svg>
+    <div class="notes">
+      <h3>Existential types</h3>
+      <p class="notation">∃a. Show a ∧ a</p>
+      <p>“There is some type here, and I won't say which.” A generic function lets the caller pick the type. An existential lets the implementer pick it and keep it private.</p>
+      <p>So one shelf can hold a number next to a string, as long as each can be shown. You can show anything you take off the shelf. You can't ask what it was.</p>
+      <p>You've probably met one under another name: an interface value, a trait object, or a Rust function returning <code>impl Iterator</code>. Mitchell and Plotkin made the connection in a paper titled <cite>Abstract types have existential type</cite>.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="existential"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Haskell</b> <code>forall</code> inside a constructor <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Haskell">Example</button></li>
+          <li data-s="Built in"><b>Rust</b> <code>dyn Trait</code>, and <code>impl Trait</code> as a return type <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>Swift</b> <code>any P</code> and <code>some P</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Swift">Example</button></li>
+          <li data-s="Built in"><b>OCaml</b> first-class modules and GADTs <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="OCaml">Example</button></li>
+          <li data-s="Built in"><b>Scala</b> abstract type members and wildcards <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Scala">Example</button></li>
+          <li data-s="Built in"><b>Lean</b> <code>Sigma</code>, or <code>∃</code> for proofs <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Lean">Example</button></li>
+          <li data-s="Built in"><b>Idris 2</b> dependent pairs <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Idris 2">Example</button></li>
+          <li data-s="Built in"><b>F*</b> dependent pairs <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>Java</b> wildcards, as in <code>List&lt;?&gt;</code> <span class="status">(built in)</span> <button type="button" class="show" data-show="existential" data-lang="Java">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/ghc/ghc/blob/c4b964063d525bebdbaac1776cb7f3433d3b9c58/libraries/ghc-internal/src/GHC/Internal/Exception/Type.hs#L102">Haskell's <code>SomeException</code></a> holds any exception, whatever its type.</li>
+          <li><a href="https://github.com/xmonad/xmonad/blob/4bf95005370805544d565a1b81b82a70cb0f2b3d/src/XMonad/Core.hs#L252">xmonad</a>, a window manager in Haskell. One type holds any layout, including yours.</li>
+          <li><a href="https://github.com/rust-lang/rust/blob/97295bf56883f5f56efdd9bedc613510ef349a2b/library/std/src/thread/spawnhook.rs#L146-L149">Rust's threads</a> keep a list of closures to run at the start, each with a type of its own.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#dependent">Dependent types</a>. “Some type, and a value of it” is a pair. Dependent types can write that pair down directly.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://homepages.inf.ed.ac.uk/gdp/publications/Abstract_existential.pdf">Abstract types have existential type</a>, Mitchell and Plotkin</li><li><a href="https://doc.rust-lang.org/reference/types/impl-trait.html"><code>impl Trait</code></a>, the Rust reference</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ BEHAVIOUR ============================ -->
+<section class="group wrap" id="behaviour">
+  <h2>What happens when it runs?</h2>
+  <p class="intro">Most signatures tell you what goes in and what comes out. These also describe what happens in between.</p>
+</section>
+
+<article class="entry" id="effect" data-type="effect">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Two boxes with an arrow going in and one coming out. The one labelled total does nothing else. From the other one, labelled throw, loop, print, come a flash, a circular arrow and a printed page."><use href="#p-effect"/></svg>
+    <div class="notes">
+      <h3>Effect types</h3>
+      <p class="notation">a → e b</p>
+      <p>The function's type lists what it might do as well as what it returns: throw, print, loop forever, read a file. In Koka, a function marked <code>total</code> does none of those. In the example, <code>sneaky</code> claims to be total and then prints, so it's rejected.</p>
+      <p>Effects are inferred, and they flow through higher-order functions. <code>map</code> has whatever effects its argument has, so you don't need separate versions for pure and throwing callbacks.</p>
+      <p>You may have used a crude version already. Java's checked exceptions track one effect, without the inference that makes it bearable.</p>
+      <p><strong>Don't confuse them with effect handlers.</strong> OCaml 5 has handlers, but its types don't tell you which effects a function performs.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="effect"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Built in"><b>Koka, Effekt</b> languages designed around effects <span class="status">(built in)</span> <button type="button" class="show" data-show="effect" data-lang="Koka">Koka example</button> <button type="button" class="show" data-show="effect" data-lang="Effekt">Effekt example</button></li>
+          <li data-s="Built in"><b>Flix</b> effects next to logic programming <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>Java</b> checked exceptions, for that one effect <span class="status">(built in)</span> <button type="button" class="show" data-show="effect" data-lang="Java">Example</button></li>
+          <li data-s="Built in"><b>Unison</b> calls them abilities <span class="status">(built in)</span></li>
+          <li data-s="Built in"><b>F*</b> <code>Tot</code>, <code>Dv</code>, <code>ST</code> and your own <span class="status">(built in)</span> <button type="button" class="show" data-show="effect" data-lang="F*">Example</button></li>
+          <li data-s="Opt-in"><b>Scala</b> capture checking, still experimental, tracks which capabilities a value holds <span class="status">(opt-in)</span> <button type="button" class="show" data-show="effect" data-lang="Scala">Example</button></li>
+          <li data-s="Add-on"><b>Haskell</b> libraries such as effectful <span class="status">(add-on)</span> <button type="button" class="show" data-show="effect" data-lang="Haskell">Example</button></li>
+          <li data-s="Add-on"><b>TypeScript</b> the Effect library: <code>Effect&lt;A, E, R&gt;</code> <span class="status">(add-on)</span> <button type="button" class="show" data-show="effect" data-lang="TypeScript">Example</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/anomalyco/opencode/blob/aaf447529c438123d222fd7668352860117e4a08/packages/core/src/filesystem.ts#L100-L105">opencode</a>, a coding agent in TypeScript. The type of <code>read</code> lists both ways it can fail.</li>
+          <li><a href="https://github.com/koka-lang/koka/blob/d370c014eb875fa8c6aaf269a6eedf6fbb21b6d2/lib/std/core/list.kk#L217-L220">Koka's <code>map</code></a> has the same effects <code>e</code> as the function you give it.</li>
+          <li><a href="https://github.com/flix/flix/blob/d2104acf77a5980098eb9633e988af37f7791d21/main/src/library/Fs/CopyFile.flix#L34-L35">Flix's <code>copy</code></a> for files is marked <code>\ CopyFile</code>.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#uniqueness">Uniqueness types</a>. Two ways to do I/O in a pure language. Clean passes a unique World around. Koka writes the effect in the type.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://koka-lang.github.io/koka/doc/book.html">The Koka book</a></li><li><a href="https://effekt-lang.org/">Effekt</a></li><li><a href="https://docs.scala-lang.org/scala3/reference/experimental/cc.html">Capture checking</a>, Scala 3</li></ul></section>
+    </div>
+  </div>
+</article>
+
+<article class="entry" id="session" data-type="session">
+  <div class="wrap spread">
+    <svg class="plate" role="img" aria-label="Two halves that fit together like a puzzle. The customer's half has an arrow, order, pointing into the kitchen's half. Below it the kitchen's half has an arrow, price, pointing back."><use href="#p-session"/></svg>
+    <div class="notes">
+      <h3>Session types</h3>
+      <p class="notation">!String. ?u32. end</p>
+      <p>A type for a whole conversation. <code>Customer</code> sends an order, then receives a price, then hangs up. Every step returns a channel with a new type that only allows the next step.</p>
+      <p>The other side doesn't need its own description. <code>Dual</code> flips every send and receive, so the two ends always match. As long as this is the only conversation they're having, neither side can get stuck waiting for a message the other will never send.</p>
+      <p>This is where several entries meet. The channel's type changes like typestate, and each step can only be used once, like a linear type. In an affine language such as Rust, one gap remains: you can still drop the channel halfway through.</p>
+    </div>
+    <div class="evidence">
+      <div class="bench" data-bench="session"></div>
+      <div class="places">
+        <h4>Where to find them</h4>
+        <ul class="habitat">
+          <li data-s="Add-on"><b>Rust</b> the <code>par</code> and <code>dialectic</code> crates <span class="status">(add-on)</span> <button type="button" class="show" data-show="session" data-lang="Rust">Example</button></li>
+          <li data-s="Built in"><b>Links</b> a research language for the web <span class="status">(built in)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="more">
+      <section class="wild"><h4>Out in the wild</h4>
+        <ul>
+          <li><a href="https://github.com/boltlabs-inc/zeekoe/blob/c9b1a74013940a16f6dfde668cde63990e79dcc0/src/protocol.rs#L160-L182">Zeekoe</a>, a payment channel in Rust. The protocol between customer and merchant is a type.</li>
+          <li><a href="https://github.com/faiface/par/blob/6fee7a0174bddd72f40860f13313d604a003fab8/examples/branching.rs#L12-L21">A cash machine</a>, written with Rust's <code>par</code>. Its client is <code>Dual&lt;ATM&gt;</code>.</li>
+          <li><a href="https://github.com/links-lang/links/blob/7100e2891346b5bae483fe9a02791c900047388a/examples/sessions/Elvina/Bookshop_1.links#L1-L2">A bookshop</a>, in Links. The first two lines are the shop's side and the customer's.</li>
+        </ul></section>
+      <section><h4>Easily confused with</h4>
+        <ul>
+          <li><a href="#phantom">Phantom types and typestate</a>. A session is typestate for a conversation: the channel's type says which message comes next.</li>
+          <li><a href="#linear">Linear types</a>. Each step of a session may be used once. With linear types you also can't walk out halfway.</li>
+        </ul></section>
+      <section><h4>Read more</h4>
+        <ul><li><a href="https://docs.rs/par">The <code>par</code> crate</a></li></ul></section>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ MAP ============================ -->
+<section class="map wrap" id="map">
+  <h2>Range map</h2>
+  <p class="intro">Every type and every language on one page. Select a mark to go to its example.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Which languages support which types">
+    <table>
+      <thead><tr><th scope="col">Type</th><th scope="col">Rust</th><th scope="col">Haskell</th><th scope="col">OCaml</th><th scope="col">Scala</th><th scope="col">TypeScript</th><th scope="col">Swift</th><th scope="col">Lean</th><th scope="col">Idris 2</th><th scope="col">F*</th><th scope="col">Elsewhere</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="#refinement" data-type="refinement"><svg aria-hidden="true"><use href="#p-refinement"/></svg>Refinement</a></th><td><a href="#refinement" data-show="refinement" data-lang="Rust" aria-label="Add-on: Refinement example in Rust"><i data-s="Add-on"></i></a></td><td><a href="#refinement" data-show="refinement" data-lang="Haskell" aria-label="Add-on: Refinement example in Haskell"><i data-s="Add-on"></i></a></td><td></td><td><a href="#refinement" data-show="refinement" data-lang="Scala" aria-label="Add-on: Refinement example in Scala"><i data-s="Add-on"></i></a></td><td></td><td></td><td><a href="#refinement" data-show="refinement" data-lang="Lean" aria-label="Built in: Refinement example in Lean"><i data-s="Built in"></i></a></td><td></td><td><a href="#refinement" data-show="refinement" data-lang="F*" aria-label="Built in: Refinement example in F*"><i data-s="Built in"></i></a></td><td class="else"><a href="#refinement" data-show="refinement" data-lang="Dafny">Dafny</a>, Ada</td></tr>
+        <tr><th scope="row"><a href="#pattern" data-type="pattern"><svg aria-hidden="true"><use href="#p-pattern"/></svg>Pattern</a></th><td><a href="#pattern" data-show="pattern" data-lang="Rust" aria-label="Opt-in: Pattern example in Rust"><i data-s="Opt-in"></i></a></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="else"><a href="#pattern" data-show="pattern" data-lang="Ada">Ada</a>, Pascal</td></tr>
+        <tr><th scope="row"><a href="#literal" data-type="literal"><svg aria-hidden="true"><use href="#p-literal"/></svg>Literal</a></th><td></td><td></td><td></td><td><a href="#literal" data-show="literal" data-lang="Scala" aria-label="Built in: Literal example in Scala"><i data-s="Built in"></i></a></td><td><a href="#literal" data-show="literal" data-lang="TypeScript" aria-label="Built in: Literal example in TypeScript"><i data-s="Built in"></i></a></td><td></td><td></td><td></td><td></td><td class="else"><a href="#literal" data-show="literal" data-lang="Python">Python</a></td></tr>
+        <tr><th scope="row"><a href="#never" data-type="never"><svg aria-hidden="true"><use href="#p-never"/></svg>Never</a></th><td><a href="#never" data-show="never" data-lang="Rust" aria-label="Built in: Never example in Rust"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="Haskell" aria-label="Built in: Never example in Haskell"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="OCaml" aria-label="Built in: Never example in OCaml"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="Scala" aria-label="Built in: Never example in Scala"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="TypeScript" aria-label="Built in: Never example in TypeScript"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="Swift" aria-label="Built in: Never example in Swift"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="Lean" aria-label="Built in: Never example in Lean"><i data-s="Built in"></i></a></td><td><a href="#never" data-show="never" data-lang="Idris 2" aria-label="Built in: Never example in Idris 2"><i data-s="Built in"></i></a></td><td></td><td class="else">Kotlin, Python, PHP</td></tr>
+        <tr><th scope="row"><a href="#quotient" data-type="quotient"><svg aria-hidden="true"><use href="#p-quotient"/></svg>Quotient</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="#quotient" data-show="quotient" data-lang="Lean" aria-label="Built in: Quotient example in Lean"><i data-s="Built in"></i></a></td><td></td><td></td><td class="else">Isabelle/HOL, <a href="#quotient" data-show="quotient" data-lang="Agda">Agda</a></td></tr>
+        <tr><th scope="row"><a href="#linear" data-type="linear"><svg aria-hidden="true"><use href="#p-linear"/></svg>Linear</a></th><td></td><td><a href="#linear" data-show="linear" data-lang="Haskell" aria-label="Opt-in: Linear example in Haskell"><i data-s="Opt-in"></i></a></td><td></td><td></td><td></td><td></td><td></td><td><a href="#linear" data-show="linear" data-lang="Idris 2" aria-label="Built in: Linear example in Idris 2"><i data-s="Built in"></i></a></td><td></td><td class="else">Austral, Mojo, Move</td></tr>
+        <tr><th scope="row"><a href="#affine" data-type="affine"><svg aria-hidden="true"><use href="#p-affine"/></svg>Affine</a></th><td><a href="#affine" data-show="affine" data-lang="Rust" aria-label="Built in: Affine example in Rust"><i data-s="Built in"></i></a></td><td></td><td><a href="#affine" data-show="affine" data-lang="OCaml" aria-label="Opt-in: Affine example in OCaml"><i data-s="Opt-in"></i></a></td><td></td><td></td><td><a href="#affine" data-show="affine" data-lang="Swift" aria-label="Built in: Affine example in Swift"><i data-s="Built in"></i></a></td><td></td><td></td><td></td><td class="else"></td></tr>
+        <tr><th scope="row"><a href="#uniqueness" data-type="uniqueness"><svg aria-hidden="true"><use href="#p-uniqueness"/></svg>Uniqueness</a></th><td></td><td></td><td><a href="#uniqueness" data-show="uniqueness" data-lang="OCaml" aria-label="Opt-in: Uniqueness example in OCaml"><i data-s="Opt-in"></i></a></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="else"><a href="#uniqueness" data-show="uniqueness" data-lang="Futhark">Futhark</a>, Clean, Mercury</td></tr>
+        <tr><th scope="row"><a href="#dependent" data-type="dependent"><svg aria-hidden="true"><use href="#p-dependent"/></svg>Dependent</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td><a href="#dependent" data-show="dependent" data-lang="Lean" aria-label="Built in: Dependent example in Lean"><i data-s="Built in"></i></a></td><td><a href="#dependent" data-show="dependent" data-lang="Idris 2" aria-label="Built in: Dependent example in Idris 2"><i data-s="Built in"></i></a></td><td><a href="#dependent" data-show="dependent" data-lang="F*" aria-label="Built in: Dependent example in F*"><i data-s="Built in"></i></a></td><td class="else"><a href="#dependent" data-show="dependent" data-lang="Agda">Agda</a>, Rocq</td></tr>
+        <tr><th scope="row"><a href="#gadt" data-type="gadt"><svg aria-hidden="true"><use href="#p-gadt"/></svg>GADT</a></th><td></td><td><a href="#gadt" data-show="gadt" data-lang="Haskell" aria-label="Built in: GADT example in Haskell"><i data-s="Built in"></i></a></td><td><a href="#gadt" data-show="gadt" data-lang="OCaml" aria-label="Built in: GADT example in OCaml"><i data-s="Built in"></i></a></td><td><a href="#gadt" data-show="gadt" data-lang="Scala" aria-label="Built in: GADT example in Scala"><i data-s="Built in"></i></a></td><td></td><td></td><td><a href="#gadt" data-show="gadt" data-lang="Lean" aria-label="Built in: GADT example in Lean"><i data-s="Built in"></i></a></td><td><a href="#gadt" data-show="gadt" data-lang="Idris 2" aria-label="Built in: GADT example in Idris 2"><i data-s="Built in"></i></a></td><td><i data-s="Built in"></i><span class="vh">Built in</span></td><td class="else"></td></tr>
+        <tr><th scope="row"><a href="#phantom" data-type="phantom"><svg aria-hidden="true"><use href="#p-phantom"/></svg>Phantom</a></th><td><a href="#phantom" data-show="phantom" data-lang="Rust" aria-label="Built in: Phantom example in Rust"><i data-s="Built in"></i></a></td><td><a href="#phantom" data-show="phantom" data-lang="Haskell" aria-label="Built in: Phantom example in Haskell"><i data-s="Built in"></i></a></td><td><a href="#phantom" data-show="phantom" data-lang="OCaml" aria-label="Built in: Phantom example in OCaml"><i data-s="Built in"></i></a></td><td><a href="#phantom" data-show="phantom" data-lang="Scala" aria-label="Built in: Phantom example in Scala"><i data-s="Built in"></i></a></td><td><a href="#phantom" data-show="phantom" data-lang="TypeScript" aria-label="Built in: Phantom example in TypeScript"><i data-s="Built in"></i></a></td><td><a href="#phantom" data-show="phantom" data-lang="Swift" aria-label="Built in: Phantom example in Swift"><i data-s="Built in"></i></a></td><td></td><td></td><td></td><td class="else"></td></tr>
+        <tr><th scope="row"><a href="#existential" data-type="existential"><svg aria-hidden="true"><use href="#p-existential"/></svg>Existential</a></th><td><a href="#existential" data-show="existential" data-lang="Rust" aria-label="Built in: Existential example in Rust"><i data-s="Built in"></i></a></td><td><a href="#existential" data-show="existential" data-lang="Haskell" aria-label="Built in: Existential example in Haskell"><i data-s="Built in"></i></a></td><td><a href="#existential" data-show="existential" data-lang="OCaml" aria-label="Built in: Existential example in OCaml"><i data-s="Built in"></i></a></td><td><a href="#existential" data-show="existential" data-lang="Scala" aria-label="Built in: Existential example in Scala"><i data-s="Built in"></i></a></td><td></td><td><a href="#existential" data-show="existential" data-lang="Swift" aria-label="Built in: Existential example in Swift"><i data-s="Built in"></i></a></td><td><a href="#existential" data-show="existential" data-lang="Lean" aria-label="Built in: Existential example in Lean"><i data-s="Built in"></i></a></td><td><a href="#existential" data-show="existential" data-lang="Idris 2" aria-label="Built in: Existential example in Idris 2"><i data-s="Built in"></i></a></td><td><i data-s="Built in"></i><span class="vh">Built in</span></td><td class="else"><a href="#existential" data-show="existential" data-lang="Java">Java</a></td></tr>
+        <tr><th scope="row"><a href="#effect" data-type="effect"><svg aria-hidden="true"><use href="#p-effect"/></svg>Effect</a></th><td></td><td><a href="#effect" data-show="effect" data-lang="Haskell" aria-label="Add-on: Effect example in Haskell"><i data-s="Add-on"></i></a></td><td></td><td><a href="#effect" data-show="effect" data-lang="Scala" aria-label="Opt-in: Effect example in Scala"><i data-s="Opt-in"></i></a></td><td><a href="#effect" data-show="effect" data-lang="TypeScript" aria-label="Add-on: Effect example in TypeScript"><i data-s="Add-on"></i></a></td><td></td><td></td><td></td><td><a href="#effect" data-show="effect" data-lang="F*" aria-label="Built in: Effect example in F*"><i data-s="Built in"></i></a></td><td class="else"><a href="#effect" data-show="effect" data-lang="Koka">Koka</a>, <a href="#effect" data-show="effect" data-lang="Effekt">Effekt</a>, Flix, <a href="#effect" data-show="effect" data-lang="Java">Java</a>, Unison</td></tr>
+        <tr><th scope="row"><a href="#session" data-type="session"><svg aria-hidden="true"><use href="#p-session"/></svg>Session</a></th><td><a href="#session" data-show="session" data-lang="Rust" aria-label="Add-on: Session example in Rust"><i data-s="Add-on"></i></a></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="else">Links</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <dl class="legend">
+    <div><dt data-s="Built in">Built in</dt><dd>Part of the language. Nothing to switch on.</dd></div>
+    <div><dt data-s="Opt-in">Opt-in</dt><dd>Needs a flag, an extension, a nightly build or a fork.</dd></div>
+    <div><dt data-s="Add-on">Add-on</dt><dd>Comes from a library or a compiler plugin.</dd></div>
+  </dl>
+</section>
+
+</main>
+
+<footer class="wrap"><p><a href="#top">Back to the top</a></p></footer>
+</body>
+</html>

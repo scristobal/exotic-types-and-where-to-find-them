@@ -1,0 +1,15 @@
+lang: Scala
+tool: scalac
+file: stop.scala
+--- broken
+def stop(why: String): Nothing =
+  «println(why)»
+
+def seat(n: Option[Int]): Int =
+  n.getOrElse(stop("no seat"))
+--- fixed
+def stop(why: String): Nothing =
+  throw Exception(why)
+
+def seat(n: Option[Int]): Int =
+  n.getOrElse(stop("no seat"))

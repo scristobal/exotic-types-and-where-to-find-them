@@ -1,0 +1,31 @@
+lang: Lean
+tool: lean
+file: Expr.lean
+--- broken
+inductive Expr : Type → Type 1 where
+  | num  : Int → Expr Int
+  | bool : Bool → Expr Bool
+  | add  : Expr Int → Expr Int → Expr Int
+  | ite  : Expr Bool → Expr α → Expr α → Expr α
+
+def Expr.eval : Expr α → α
+  | .num n     => n
+  | .bool b    => b
+  | .add x y   => x.eval + y.eval
+  | .ite c t e => if c.eval then t.eval else e.eval
+
+def sum : Expr Int := .add (.num 1) («.bool true»)
+--- fixed
+inductive Expr : Type → Type 1 where
+  | num  : Int → Expr Int
+  | bool : Bool → Expr Bool
+  | add  : Expr Int → Expr Int → Expr Int
+  | ite  : Expr Bool → Expr α → Expr α → Expr α
+
+def Expr.eval : Expr α → α
+  | .num n     => n
+  | .bool b    => b
+  | .add x y   => x.eval + y.eval
+  | .ite c t e => if c.eval then t.eval else e.eval
+
+def sum : Expr Int := .add (.num 1) (.num 2)

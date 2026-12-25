@@ -1,0 +1,29 @@
+lang: OCaml
+tool: ocaml
+file: ids.ml
+--- broken
+module Id : sig
+  type 'kind t
+  val make : int -> 'kind t
+end = struct
+  type 'kind t = int
+  let make n = n
+end
+
+let refund (_ : [`User] Id.t) (_ : [`Order] Id.t) = ()
+
+let run (user : [`User] Id.t) (order : [`Order] Id.t) =
+  refund «order» user
+--- fixed
+module Id : sig
+  type 'kind t
+  val make : int -> 'kind t
+end = struct
+  type 'kind t = int
+  let make n = n
+end
+
+let refund (_ : [`User] Id.t) (_ : [`Order] Id.t) = ()
+
+let run (user : [`User] Id.t) (order : [`Order] Id.t) =
+  refund user order

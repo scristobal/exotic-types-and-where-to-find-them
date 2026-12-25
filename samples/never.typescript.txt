@@ -1,0 +1,24 @@
+lang: TypeScript
+tool: tsc
+file: legs.ts
+--- broken
+type Animal = "okapi" | "axolotl" | "penguin";
+
+function legs(a: Animal): number {
+  switch (a) {
+    case "okapi": return 4;
+    case "axolotl": return 4;
+    default: const «missed»: never = a; return missed;
+  }
+}
+--- fixed
+type Animal = "okapi" | "axolotl" | "penguin";
+
+function legs(a: Animal): number {
+  switch (a) {
+    case "okapi": return 4;
+    case "axolotl": return 4;
+    case "penguin": return 2;
+    default: const missed: never = a; return missed;
+  }
+}

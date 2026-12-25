@@ -1,0 +1,29 @@
+lang: Haskell
+tool: liquid-haskell
+file: Discount.hs
+--- broken
+{-# OPTIONS_GHC -fplugin=LiquidHaskell #-}
+module Discount where
+
+{-@ type Percent = {v:Int | 0 <= v && v <= 100} @-}
+
+{-@ discount :: Int -> Percent -> Int @-}
+discount :: Int -> Int -> Int
+discount price off = price - price * off `div` 100
+
+checkout :: Int -> Int -> Int
+checkout price typed = discount price «typed»
+--- fixed
+{-# OPTIONS_GHC -fplugin=LiquidHaskell #-}
+module Discount where
+
+{-@ type Percent = {v:Int | 0 <= v && v <= 100} @-}
+
+{-@ discount :: Int -> Percent -> Int @-}
+discount :: Int -> Int -> Int
+discount price off = price - price * off `div` 100
+
+checkout :: Int -> Int -> Int
+checkout price typed
+  | 0 <= typed && typed <= 100 = discount price typed
+  | otherwise                  = price

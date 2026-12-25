@@ -1,0 +1,40 @@
+[
+  {
+    "type": "existential",
+    "spot": "    order.sort_by_key(|animal| format!(\"{animal:?}\"));",
+    "find": "    let order = feeding_order();\n",
+    "plant": "    let mut order = feeding_order();\n    «order.sort_by_key(|animal| format!(\"{animal:?}\"));»\n"
+  },
+  {
+    "type": "affine",
+    "spot": "    inject(dose);\n    inject(dose);",
+    "find": "    inject(dose);\n",
+    "plant": "    inject(dose);\n    «inject(dose)»;\n"
+  },
+  {
+    "type": "phantom",
+    "spot": "    let mut gate = Gate { open: false };\n    walk_in(&gate);",
+    "find": "    let gate = open(closed_gate());\n    walk_in(&gate);\n    close(gate);\n",
+    "plant": "    let gate = closed_gate();\n    «walk_in(&gate)»;\n    close(open(gate));\n"
+  },
+  {
+    "type": "refinement",
+    "spot": "leftovers(200, 250)",
+    "find": "leftovers(250, 200)",
+    "plant": "«leftovers(200, 250)»"
+  },
+  {
+    "type": "never",
+    "spot": "fn evacuate() {\n    println!(\"23:30  Smoke alarm! Everybody out\");\n}",
+    "find": "    std::process::exit(0)\n",
+    "plant": "",
+    "mark": "-> !"
+  },
+  {
+    "type": "linear",
+    "spot": "    println!(\"06:00  Shift over, gate open: {}\", gate.open);",
+    "find": "    close(gate);\n",
+    "plant": "",
+    "escapes": true
+  }
+]

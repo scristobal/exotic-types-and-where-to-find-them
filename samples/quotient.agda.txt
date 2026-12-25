@@ -1,0 +1,33 @@
+lang: Agda
+tool: agda
+file: Parity.agda
+--- broken
+{-# OPTIONS --cubical #-}
+module Parity where
+open import Agda.Builtin.Cubical.Path
+open import Agda.Builtin.Nat
+
+data Parity : Set where
+  num  : Nat → Parity
+  same : (n : Nat) → num n ≡ num (suc (suc n))
+
+bit : Parity → Nat
+bit (num n)    = n
+bit (same n i) = «n»
+--- fixed
+{-# OPTIONS --cubical #-}
+module Parity where
+open import Agda.Builtin.Cubical.Path
+open import Agda.Builtin.Nat
+
+data Parity : Set where
+  num  : Nat → Parity
+  same : (n : Nat) → num n ≡ num (suc (suc n))
+
+rest : Nat → Nat
+rest (suc (suc n)) = rest n
+rest n             = n
+
+bit : Parity → Nat
+bit (num n)    = rest n
+bit (same n i) = rest n

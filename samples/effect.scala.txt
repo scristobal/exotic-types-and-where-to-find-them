@@ -1,0 +1,21 @@
+lang: Scala
+tool: scalac
+file: keeper.scala
+--- broken
+import language.experimental.captureChecking
+import java.io.*
+
+def withLog[T](op: FileOutputStream^ => T): T =
+  val log = FileOutputStream("log")
+  try op(log) finally log.close()
+
+val later = «withLog(log => () => log.write(7))»
+--- fixed
+import language.experimental.captureChecking
+import java.io.*
+
+def withLog[T](op: FileOutputStream^ => T): T =
+  val log = FileOutputStream("log")
+  try op(log) finally log.close()
+
+val now = withLog(log => log.write(7))

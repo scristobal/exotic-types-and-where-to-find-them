@@ -1,0 +1,33 @@
+lang: Haskell
+tool: ghc
+file: Handle.hs
+--- broken
+{-# LANGUAGE LinearTypes #-}
+module Handle where
+
+data Handle = Handle
+data Closed = Closed
+
+close :: Handle %1 -> Closed
+close Handle = Closed
+
+forget :: Handle %1 -> Closed
+forget «h» = Closed
+
+twice :: Handle %1 -> (Closed, Closed)
+twice «h» = (close h, close h)
+--- fixed
+{-# LANGUAGE LinearTypes #-}
+module Handle where
+
+data Handle = Handle
+data Closed = Closed
+
+close :: Handle %1 -> Closed
+close Handle = Closed
+
+remember :: Handle %1 -> Closed
+remember h = close h
+
+both :: Handle %1 -> Handle %1 -> (Closed, Closed)
+both g h = (close g, close h)
